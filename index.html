@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eos, le navigateur</title>
+<meta name="description" content="Eos, un navigateur calme, libre et lumineux, basé sur Firefox.">
+<style>
+@font-face{font-family:"Outfit";font-weight:100 900;font-display:swap;src:url("outfit.woff2") format("woff2")}
+
+:root{--a:#9db8ff;--b:#c7a6ff;--c:#ffb0c8;--e:#8fd8ff;--fond:#04050b;--lueur:120,130,255;--pE:0;--pO:0;--pS:0}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:#e9ecf5;font-family:"Outfit",system-ui,sans-serif}
+#ciel,#poussiere{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#ciel{opacity:0;animation:monteCiel 3s .6s ease forwards,respire 12.6s 3.6s ease-in-out infinite}
+@keyframes monteCiel{to{opacity:1}}@keyframes respire{0%,100%{opacity:1}50%{opacity:.88}}
+.logo{position:relative;width:min(48vw,660px);margin-top:-2vh}
+svg.vif{position:absolute;inset:0;will-change:transform}
+.scene{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;opacity:var(--fondu,1);transform:translate(var(--px,0),calc(var(--py,0px) - var(--monte,0px)));transition:transform .9s cubic-bezier(.2,.7,.2,1);will-change:transform}
+svg.mot,svg.vif{display:block;width:100%;height:auto;overflow:visible}
+.trait{fill:none;stroke:url(#degrade);stroke-width:1.4;stroke-linecap:round;stroke-dasharray:1000;stroke-dashoffset:1000;animation:trace 2.6s cubic-bezier(.6,.05,.25,1) forwards}
+.halo{fill:none;stroke:url(#degrade);stroke-width:5;stroke-linecap:round;opacity:0;filter:url(#flou);animation:halo 2.6s 2.8s ease backwards}
+.lE .halo{opacity:calc(.5 + var(--pE) * .5)}.lO .halo{opacity:calc(.5 + var(--pO) * .5)}.lS .halo{opacity:calc(.5 + var(--pS) * .5)}
+.lettre .halo{transition:opacity .6s}
+.lE{--d:.9s}.lO{--d:1.25s}.lS{--d:1.6s}.vif .lettre .coeur{animation-delay:var(--d)}
+.lettre .trait{animation-delay:var(--d)}
+.vif .trait{stroke:url(#flux);stroke-width:2.8;opacity:.5}
+.vif .coeur{stroke:#fff;stroke-width:.85;opacity:.92}
+.eclat{fill:none;stroke:url(#balayage);stroke-width:2.2;stroke-linecap:round;opacity:0;animation:on2 1s 4s ease forwards}
+.queue{fill:none;stroke:#fff;stroke-linecap:round;opacity:0;animation:var(--k) 12s linear var(--dc) infinite}
+.q0{stroke:url(#flux);stroke-width:4.5;stroke-dasharray:30 970;--o:.35;--k:c1}
+.q1{stroke-width:1.9;stroke-dasharray:30 970;--o:1;--k:c1}
+.q2{stroke:url(#flux);stroke-width:2.2;stroke-dasharray:150 850;--o:.75;--k:c2}
+.q3{stroke:url(#flux);stroke-width:4;stroke-dasharray:320 680;--o:.22;--k:c3}
+.lE{--dc:3.8s}.lO{--dc:6.2s}.lS{--dc:8.6s}
+.lE .queue{--dc:3.8s}.lO .queue{--dc:6.2s}.lS .queue{--dc:8.6s}
+@keyframes c1{0%{stroke-dashoffset:1000;opacity:0}3%{opacity:var(--o)}22%{stroke-dashoffset:0;opacity:var(--o)}27%,100%{stroke-dashoffset:-40;opacity:0}}
+@keyframes c2{0%{stroke-dashoffset:1120;opacity:0}3%{opacity:var(--o)}22%{stroke-dashoffset:120;opacity:var(--o)}27%,100%{stroke-dashoffset:60;opacity:0}}
+@keyframes c3{0%{stroke-dashoffset:1290;opacity:0}3%{opacity:var(--o)}22%{stroke-dashoffset:290;opacity:var(--o)}27%,100%{stroke-dashoffset:200;opacity:0}}
+.eclairO{position:absolute;left:47.2%;top:60%;width:34%;height:22%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(var(--lueur),.55),rgba(var(--lueur),.12) 55%,transparent);opacity:0;pointer-events:none;will-change:opacity;animation:eclairO 12s 3.8s ease-out infinite}
+@keyframes eclairO{0%,40%{opacity:0}44%{opacity:1}75%,100%{opacity:0}}
+.horizonVif{position:absolute;left:0;right:0;top:60%;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent);opacity:0;pointer-events:none;will-change:opacity,transform;animation:horizonVif 12s 3.8s ease-out infinite}
+@keyframes horizonVif{0%,41%{opacity:0;transform:scaleX(.1)}45%{opacity:.8}70%,100%{opacity:0;transform:scaleX(1)}}
+#grain{position:fixed;inset:-50%;pointer-events:none;opacity:.028;mix-blend-mode:screen;will-change:transform;animation:grain .7s steps(5) infinite}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-7%,4%)}40%{transform:translate(5%,-6%)}60%{transform:translate(-3%,-9%)}80%{transform:translate(8%,3%)}100%{transform:translate(0,0)}}
+.brume{position:fixed;left:-30vw;width:160vw;height:16vh;transform:translateY(-62%);pointer-events:none;background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(var(--lueur),.045),transparent 72%);opacity:0;will-change:transform;animation:on2 4s 2.5s ease forwards,brume 70s ease-in-out infinite alternate}
+.brume.b2{height:9vh;transform:translateY(-20%);animation:on2 4s 3s ease forwards,brume2 55s ease-in-out infinite alternate;background:radial-gradient(ellipse 40% 50% at 40% 50%,rgba(var(--lueur),.035),transparent 72%)}
+@keyframes brume{from{translate:-8vw 0}to{translate:8vw 0}}@keyframes brume2{from{translate:10vw 0}to{translate:-10vw 0}}
+#vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 50% 47%,transparent 55%,rgba(0,0,0,.55))}
+
+.horizon{stroke:url(#horizon);stroke-width:.6;transform-origin:150px 101px;transform:scaleX(0);animation:horizon 1.6s .1s cubic-bezier(.6,0,.2,1) forwards}
+.fuite{opacity:0;animation:on2 3s 3.2s ease forwards}
+.reflet{opacity:.16;filter:url(#flouReflet)}
+.bas{position:relative;margin-top:4vh;display:flex;flex-direction:column;align-items:center;gap:22px;opacity:0;animation:on2 1.6s 3.6s ease forwards}
+.heure{font-weight:200;font-size:14px;letter-spacing:.5em;color:rgba(233,236,245,.6);padding-left:.5em}
+form{position:relative;width:min(440px,74vw)}
+input{width:100%;border:0;border-bottom:1px solid rgba(255,255,255,.14);background:transparent;padding:10px 2px;color:#f2f4fa;font:200 16px "Outfit",sans-serif;letter-spacing:.06em;text-align:center;outline:none}
+input::placeholder{color:rgba(233,236,245,.36);transition:opacity .4s}
+input:focus::placeholder{opacity:0}
+.ligne{position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgb(var(--lueur)),transparent);transform:scaleX(0);transition:transform .9s cubic-bezier(.2,.7,.2,1),opacity .3s;opacity:.9}
+form.actif .ligne{transform:scaleX(1)}
+form.pulse .ligne{animation:pulse .5s ease}
+.chute{position:absolute;left:50%;bottom:100%;width:1px;height:20vh;background:linear-gradient(180deg,transparent,rgb(var(--lueur)));transform-origin:top;transform:scaleY(0);opacity:0;pointer-events:none}
+form.actif .chute{animation:chute .9s cubic-bezier(.5,0,.2,1)}
+@keyframes horizon{to{transform:scaleX(1)}}
+@keyframes trace{to{stroke-dashoffset:0}}
+@keyframes halo{from{opacity:0}}
+@keyframes court1{from{stroke-dashoffset:1000}to{stroke-dashoffset:0}}
+@keyframes court2{from{stroke-dashoffset:1104}to{stroke-dashoffset:104}}
+@keyframes court3{from{stroke-dashoffset:1234}to{stroke-dashoffset:234}}
+@keyframes on{to{opacity:var(--o)}}
+@keyframes on2{to{opacity:1}}
+@keyframes scintille{0%,100%{opacity:0}45%{opacity:.9}55%{opacity:.6}}
+@keyframes pulse{0%{opacity:.9}40%{opacity:.3}100%{opacity:.9}}
+@keyframes chute{0%{transform:scaleY(0);opacity:0}30%{opacity:.9}70%{transform:scaleY(1);opacity:.7}100%{transform:scaleY(1);opacity:0}}
+.liens{display:flex;gap:clamp(18px,2.6vw,44px);margin-top:14px}
+.liens a{position:relative;padding:8px 2px;font-weight:300;font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:rgba(233,236,245,.42);text-decoration:none;transition:color .5s}
+.liens a::after{content:"";position:absolute;left:50%;right:50%;bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgb(var(--lueur)),transparent);transition:left .6s cubic-bezier(.2,.7,.2,1),right .6s cubic-bezier(.2,.7,.2,1)}
+.liens a:hover,.liens a:focus-visible{color:rgba(245,247,252,.95);outline:none}
+.liens a:hover::after,.liens a:focus-visible::after{left:0;right:0}
+
+html{scroll-behavior:smooth}
+body{overflow-x:hidden}
+::selection{background:rgba(var(--lueur),.35)}
+
+#jour{position:fixed;inset:0;pointer-events:none;opacity:var(--jo,0);background:linear-gradient(180deg,var(--s1,#05060f) 0%,var(--s2,#0c1030) 52%,var(--s3,#1e2350) var(--hz,74%),var(--s4,#04050a) calc(var(--hz,74%) + .1%),#020307 100%)}
+#jour .etoiles{position:absolute;inset:0 0 26% 0;opacity:var(--nuit,1);background-image:radial-gradient(1px 1px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 27% 42%,#fff,transparent),radial-gradient(1.4px 1.4px at 41% 12%,#fff,transparent),radial-gradient(1px 1px at 58% 33%,#fff,transparent),radial-gradient(1px 1px at 73% 8%,#fff,transparent),radial-gradient(1.4px 1.4px at 86% 27%,#fff,transparent),radial-gradient(1px 1px at 93% 52%,#fff,transparent),radial-gradient(1px 1px at 6% 58%,#fff,transparent),radial-gradient(1px 1px at 34% 62%,#fff,transparent),radial-gradient(1px 1px at 66% 55%,#fff,transparent),radial-gradient(1px 1px at 50% 24%,#fff,transparent),radial-gradient(1px 1px at 19% 31%,#fff,transparent),radial-gradient(1px 1px at 79% 41%,#fff,transparent);opacity:calc(var(--nuit,1) * .7)}
+#jour .ciel-haut{position:absolute;left:0;right:0;top:0;height:var(--hz,74%);overflow:hidden}
+#jour .soleil{position:absolute;left:var(--sx,50%);top:var(--sy,120%);width:0;height:0}
+#jour .soleil::before{content:"";position:absolute;left:-60vmax;top:-60vmax;width:120vmax;height:120vmax;border-radius:50%;background:radial-gradient(circle,rgba(var(--lueur),.55) 0%,rgba(var(--lueur),.16) 18%,rgba(var(--lueur),.05) 38%,transparent 60%)}
+#jour .soleil::after{content:"";position:absolute;left:-46px;top:-46px;width:92px;height:92px;border-radius:50%;background:radial-gradient(circle,#fff 0%,#fff 30%,rgba(255,255,255,.75) 40%,rgba(255,255,255,.18) 56%,transparent 72%)}
+#jour .reflet{position:absolute;left:var(--sx,50%);top:var(--hz,74%);width:44vw;height:22vh;transform:translateX(-50%);opacity:var(--ro,0);background:radial-gradient(ellipse 50% 40% at 50% 0%,rgba(var(--lueur),.5),transparent 70%);filter:blur(6px)}
+#jour .reflet::after{content:"";position:absolute;left:46%;right:46%;top:0;height:100%;background:repeating-linear-gradient(180deg,rgba(255,255,255,.5) 0 2px,transparent 2px 9px);-webkit-mask-image:linear-gradient(180deg,#000,transparent);mask-image:linear-gradient(180deg,#000,transparent)}
+#jour .horizon{position:absolute;left:0;right:0;top:var(--hz,74%);height:1px;background:linear-gradient(90deg,transparent,rgba(var(--lueur),.7) 20%,#fff var(--sx,50%),rgba(var(--lueur),.7) 80%,transparent);box-shadow:0 0 18px rgba(var(--lueur),.8)}
+
+.bas{pointer-events:auto}
+.accroche{font-weight:200;font-size:clamp(16px,1.35vw,21px);letter-spacing:.16em;color:rgba(233,236,245,.82);text-align:center}
+.boutons{display:flex;gap:42px;align-items:center}
+.mot-btn{position:relative;padding:10px 2px;font-weight:300;font-size:11px;letter-spacing:.34em;text-transform:uppercase;color:rgba(233,236,245,.62);text-decoration:none;transition:color .5s;cursor:pointer;background:none;border:0;font-family:inherit}
+.mot-btn::after{content:"";position:absolute;left:50%;right:50%;bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgb(var(--lueur)),transparent);transition:left .6s cubic-bezier(.2,.7,.2,1),right .6s cubic-bezier(.2,.7,.2,1)}
+.mot-btn:hover{color:#fff}.mot-btn:hover::after{left:0;right:0}
+.mot-btn.fort{color:#fff;text-shadow:0 0 12px rgba(var(--lueur),.8)}
+.mot-btn.fort::after{left:0;right:0}
+.bientot{font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:rgba(233,236,245,.34);margin-top:-8px}
+
+.nav{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:22px 4vw;opacity:var(--nav,0);pointer-events:none;transition:opacity .4s}
+.nav.vue{pointer-events:auto}
+.nav::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgba(var(--lueur),.5),transparent)}
+.nav::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,var(--s1,#05060f),transparent);opacity:.92;z-index:-1}
+.marque{display:flex;align-items:center;gap:14px;color:#fff;text-decoration:none;font-weight:200;font-size:14px;letter-spacing:.6em}
+.marque svg{width:30px;height:30px;overflow:visible}
+.nav nav{display:flex;gap:38px}
+.heure{position:fixed;right:4vw;bottom:4vh;z-index:9;font-weight:200;font-size:11px;letter-spacing:.42em;text-transform:uppercase;color:rgba(255,255,255,.7);opacity:var(--nav,0);display:flex;align-items:center;gap:14px;pointer-events:none}
+.heure i{width:40px;height:1px;background:linear-gradient(90deg,transparent,rgb(var(--lueur)));box-shadow:0 0 8px rgb(var(--lueur))}
+
+main{position:relative;z-index:2}
+section.chap{position:relative;padding:16vh 8vw;max-width:1500px;margin:0 auto}
+.surtitre{font-weight:300;font-size:11px;letter-spacing:.42em;text-transform:uppercase;color:rgb(var(--lueur));text-shadow:0 0 14px rgba(var(--lueur),.5)}
+h2{font-weight:200;font-size:clamp(38px,5vw,78px);letter-spacing:-.005em;line-height:1.06;margin:18px 0 24px;color:#fff;text-shadow:0 2px 30px rgba(0,0,0,.25)}
+h2 em{font-style:normal;color:rgb(var(--lueur));text-shadow:0 0 30px rgba(var(--lueur),.6)}
+p{font-weight:300;font-size:18px;line-height:1.7;color:rgba(240,243,250,.8);max-width:560px;margin:0;text-shadow:0 1px 3px rgba(0,0,0,.45),0 1px 18px rgba(0,0,0,.3)}
+.centre{text-align:center}.centre p{margin:0 auto}
+.apparait{opacity:0;transform:translateY(30px);transition:opacity 1.2s ease,transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.apparait.vu{opacity:1;transform:none}
+
+.ecran{height:84vh}
+.vitrine{position:relative;width:min(1280px,90vw);margin:0 auto;transform:translateY(calc(var(--bascule,1) * 60px)) scale(calc(.9 + (1 - var(--bascule,1)) * .1));transform-origin:50% 0}
+.vitrine img{display:block;width:100%;border-radius:6px;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 -20px 120px -30px rgba(var(--lueur),.55),0 80px 160px -40px rgba(0,0,0,.7)}
+.vitrine::before{content:"";position:absolute;left:-14%;right:-14%;top:-1px;height:1px;z-index:2;background:linear-gradient(90deg,transparent,rgba(var(--lueur),.9) 30%,#fff 50%,rgba(var(--lueur),.9) 70%,transparent);box-shadow:0 0 24px rgba(var(--lueur),1)}
+.vitrine::after{content:"";position:absolute;left:10%;right:10%;top:-40px;height:80px;z-index:1;background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(var(--lueur),.35),transparent 70%);pointer-events:none}
+
+.manifeste{padding:26vh 8vw 18vh;text-align:center}
+.manifeste h2{font-size:clamp(44px,7vw,120px);line-height:1}
+.manifeste p{margin:4vh auto 0;font-size:20px}
+
+.chiffres{display:grid;grid-template-columns:repeat(4,1fr);max-width:1300px;margin:0 auto;padding:6vh 6vw 14vh}
+.chiffre{text-align:center;padding:0 20px;position:relative}
+.chiffre+.chiffre::before{content:"";position:absolute;left:0;top:10%;bottom:10%;width:1px;background:linear-gradient(180deg,transparent,rgba(var(--lueur),.45),transparent)}
+.chiffre b{display:block;white-space:nowrap;font-weight:100;font-size:clamp(46px,5.4vw,92px);line-height:1;color:#fff;text-shadow:0 0 40px rgba(var(--lueur),.6)}
+.chiffre span{display:block;margin-top:18px;font-weight:300;font-size:11px;letter-spacing:.36em;text-transform:uppercase;color:rgba(240,243,250,.66)}
+.chiffre:nth-child(2){transition-delay:.12s}.chiffre:nth-child(3){transition-delay:.24s}.chiffre:nth-child(4){transition-delay:.36s}
+
+.rangee{display:grid;grid-template-columns:1fr 1.15fr;gap:6vw;align-items:center;padding:12vh 0}
+.rangee.inv{grid-template-columns:1.15fr 1fr}
+.rangee.inv .texte{order:2}
+.rangee .num{font-weight:200;font-size:12px;letter-spacing:.5em;color:rgb(var(--lueur));margin-bottom:6px}
+.rangee h3{font-weight:200;font-size:clamp(34px,3.8vw,60px);line-height:1.08;color:#fff;margin:10px 0 22px}
+.rangee ul{list-style:none;margin:28px 0 0;padding:0}
+.rangee li{position:relative;text-shadow:0 1px 3px rgba(0,0,0,.55),0 0 18px rgba(0,0,0,.35);padding:12px 0 12px 30px;font-weight:300;font-size:15px;letter-spacing:.04em;color:rgba(240,243,250,.78)}
+.rangee li::before{content:"";position:absolute;left:0;top:50%;width:16px;height:1px;background:rgb(var(--lueur));box-shadow:0 0 8px rgb(var(--lueur))}
+.visuel{position:relative;display:flex;justify-content:center;align-items:center;min-height:60vh}
+.visuel::before{content:"";position:absolute;width:90%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(var(--lueur),.30),rgba(var(--lueur),.08) 40%,transparent 68%);filter:blur(10px)}
+.visuel img{position:relative;max-width:100%;max-height:72vh;filter:drop-shadow(0 50px 60px rgba(0,0,0,.45));transform:translateY(calc(var(--par,0) * 1px))}
+
+.inters{display:flex;flex-wrap:wrap;justify-content:center;gap:22px 58px;margin-top:8vh}
+.inter{display:flex;align-items:center;gap:16px;font-weight:300;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:rgba(240,243,250,.82)}
+.inter i{position:relative;width:46px;height:1px;background:rgba(var(--lueur),.9);box-shadow:0 0 8px rgba(var(--lueur),.9)}
+.inter i::after{content:"";position:absolute;right:-4px;top:-4px;width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 12px rgba(var(--lueur),1)}
+.inter.non i{background:rgba(255,255,255,.22);box-shadow:none}
+.inter.non i::after{right:auto;left:-4px;background:rgba(255,255,255,.4);box-shadow:none}
+.inter b{font-weight:300;color:rgb(var(--lueur));letter-spacing:.2em}
+
+.compare{position:relative;width:min(1280px,90vw);margin:8vh auto 0;aspect-ratio:16/9;overflow:hidden;border-radius:6px;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 70px 160px -40px rgba(0,0,0,.6),0 0 120px -40px rgba(var(--lueur),.5);cursor:ew-resize;user-select:none;touch-action:pan-y}
+.compare img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;pointer-events:none}
+.compare .apres{clip-path:inset(0 0 0 var(--cp,50%))}
+.compare .fil{position:absolute;top:0;bottom:0;left:var(--cp,50%);width:1px;background:linear-gradient(180deg,transparent,#fff 20%,#fff 80%,transparent);box-shadow:0 0 16px rgba(var(--lueur),1);pointer-events:none}
+.compare .fil::after{content:"";position:absolute;left:-5px;top:calc(50% - 5.5px);width:11px;height:11px;border-radius:50%;background:#fff;box-shadow:0 0 18px rgba(var(--lueur),1)}
+.etiq{position:absolute;bottom:18px;font-weight:300;font-size:10px;letter-spacing:.4em;text-transform:uppercase;color:#fff;text-shadow:0 0 8px #000;pointer-events:none}
+.etiq.g{left:22px}.etiq.d{right:22px}
+
+.moments{display:grid;grid-template-columns:repeat(4,1fr);gap:2vw;max-width:1300px;margin:8vh auto 0}
+.mom{position:relative;aspect-ratio:3/4;border-radius:4px;overflow:hidden;background:linear-gradient(180deg,var(--m1),var(--m2) 64%,var(--m3) 64.2%,#030408);box-shadow:0 0 0 1px rgba(255,255,255,.07),0 40px 90px -30px rgba(0,0,0,.6)}
+.mom::before{content:"";position:absolute;left:50%;top:64%;width:160%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(var(--c),.55),rgba(var(--c),.1) 30%,transparent 55%)}
+.mom::after{content:"";position:absolute;left:0;right:0;top:64%;height:1px;background:linear-gradient(90deg,transparent,rgb(var(--c)),transparent);box-shadow:0 0 12px rgb(var(--c))}
+.mom .lettres{position:absolute;left:0;right:0;top:50%;text-align:center;font-weight:100;font-size:clamp(30px,3.6vw,58px);letter-spacing:.18em;color:#fff;text-shadow:0 0 18px rgb(var(--c)),0 0 2px rgb(var(--c))}
+.mom .lab{position:absolute;left:0;right:0;bottom:9%;text-align:center;font-weight:300;font-size:11px;letter-spacing:.42em;text-transform:uppercase;color:rgba(255,255,255,.8)}
+.mom .lab small{display:block;margin-top:8px;letter-spacing:.2em;color:rgba(255,255,255,.45)}
+.mom:nth-child(2){transition-delay:.12s}.mom:nth-child(3){transition-delay:.24s}.mom:nth-child(4){transition-delay:.36s}
+
+.fin{text-align:center;padding:30vh 8vw 24vh}
+.fin h2{font-size:clamp(48px,7vw,120px)}
+.fin .boutons{justify-content:center;margin-top:6vh}
+footer{position:relative;z-index:2;padding:7vh 6vw 5vh;display:flex;justify-content:space-between;align-items:flex-end;gap:40px;flex-wrap:wrap}
+footer::before{content:"";position:absolute;left:6vw;right:6vw;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(var(--lueur),.4),transparent)}
+footer small{font-weight:300;font-size:12px;letter-spacing:.06em;color:rgba(233,236,245,.4);line-height:1.9}
+
+@media (max-width:900px){
+  .chiffres{grid-template-columns:1fr 1fr;gap:6vh 0}.chiffre:nth-child(3)::before{display:none}
+  .rangee,.rangee.inv{grid-template-columns:1fr}.rangee.inv .texte{order:0}.visuel{min-height:0}
+  .moments{grid-template-columns:1fr 1fr}
+  .nav nav{display:none}.boutons{gap:26px}.heure{display:none}
+}
+.langue{display:flex;gap:14px;align-items:center;margin-right:34px}
+.langue button{background:none;border:0;padding:4px 0;cursor:pointer;font:300 10px "Outfit",sans-serif;letter-spacing:.3em;color:rgba(233,236,245,.45);transition:color .4s}
+.langue button.on{color:#fff;text-shadow:0 0 10px rgba(var(--lueur),.8)}
+.nav .droite{display:flex;align-items:center}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<canvas id="ciel" aria-hidden="true"></canvas>
+<canvas id="poussiere" aria-hidden="true"></canvas>
+<div class="brume" aria-hidden="true"></div><div class="brume b2" aria-hidden="true"></div>
+<div id="grain" aria-hidden="true"></div>
+<div id="vignette" aria-hidden="true"></div>
+<div id="jour" aria-hidden="true">
+  <div class="etoiles"></div>
+  <div class="ciel-haut"><div class="soleil"></div></div>
+  <div class="reflet"></div>
+  <div class="horizon"></div>
+</div>
+
+<header class="nav" id="nav">
+  <a class="marque" href="#haut" aria-label="Eos, retour en haut">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M22.38 51.4 A28 28 0 0 1 77.62 51.4" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" style="filter:drop-shadow(0 0 4px rgb(var(--lueur)))"/><path d="M4 56 H96" stroke="rgb(var(--lueur))" stroke-width="2.4" stroke-linecap="round"/></svg>
+    EOS
+  </a>
+  <nav aria-label="Sections"><a class="mot-btn" href="#fonctions">Fonctions</a><a class="mot-btn" href="#sites">Sites</a><a class="mot-btn" href="#teinte">Teinte</a></nav>
+  <div class="droite"><div class="langue" role="group" aria-label="Langue"><button data-l="fr">FR</button><button data-l="en">EN</button></div><a class="mot-btn fort" href="#fin">Télécharger</a></div>
+</header>
+<div class="heure" aria-hidden="true"><i></i><span id="heureTxt">Nuit</span></div>
+
+<div class="scene" id="haut">
+  
+  <div class="logo">
+  <svg class="mot" viewBox="-30 -14 360 190" role="img" aria-label="Eos">
+    <defs>
+      <linearGradient id="degrade" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="var(--a)"></stop>
+        <stop offset=".4" stop-color="var(--b)"></stop>
+        <stop offset=".7" stop-color="var(--c)"/>
+        <stop offset="1" stop-color="var(--e)"/>
+      </linearGradient>
+      <linearGradient id="horizon" x1="-30" x2="330" y1="0" y2="0" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="var(--b)" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+      </linearGradient>
+      <radialGradient id="fuiteG" cx=".5" cy=".5" r=".5">
+        <stop offset="0" stop-color="var(--c)" stop-opacity=".55"/><stop offset=".35" stop-color="var(--b)" stop-opacity=".18"/><stop offset="1" stop-color="var(--b)" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="fondu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      <mask id="masqueReflet" maskUnits="userSpaceOnUse" x="-30" y="100" width="360" height="80"><rect x="-30" y="100" width="360" height="80" fill="url(#fondu)"/></mask>
+      <filter id="flou" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+      <filter id="flouReflet" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.4"/></filter>
+      <path id="E" pathLength="1000" d="M0 0 V95.4 M9 0 H56 M9 47.7 H46 M9 95.4 H56"/>
+      <path id="O" pathLength="1000" d="M121.5 95.4 A47 50 0 1 1 158.5 95.4"/>
+      <path id="S" pathLength="1000" d="M283 16 C270 1 241 -4 227 10 C213 24 219 41 240 48 L262 55 C286.59 62.87 291.83 83.31 276.77 95.40 M228.44 95.40 C224.42 92.88 220.85 89.73 218.00 86.00"/>
+      <g id="halos">
+        <g class="lettre lE"><use href="#E" class="halo"/></g>
+        <g class="lettre lO"><use href="#O" class="halo"/></g>
+        <g class="lettre lS"><use href="#S" class="halo"/></g>
+      </g>
+      <g id="traits">
+        <g class="lettre lE"><use href="#E" class="trait"/></g>
+        <g class="lettre lO"><use href="#O" class="trait"/></g>
+        <g class="lettre lS"><use href="#S" class="trait"/></g>
+      </g>
+    </defs>
+    <ellipse class="fuite" cx="140" cy="100" rx="64" ry="20" fill="url(#fuiteG)" filter="url(#flou)"/>
+        <ellipse class="fuite" cx="250" cy="100" rx="30" ry="10" fill="url(#fuiteG)" filter="url(#flou)"/>
+    <use href="#halos"/>
+    <line class="horizon" x1="-30" y1="101" x2="330" y2="101"/>
+    <g class="reflet" mask="url(#masqueReflet)"><g transform="translate(0 203) scale(1 -1)"><use href="#halos"/><use href="#traits"/></g></g>
+  </svg>
+  <svg class="vif" viewBox="-30 -14 360 190" aria-hidden="true">
+    <defs>
+      <linearGradient id="flux" gradientUnits="userSpaceOnUse" x1="-30" y1="0" x2="210" y2="0" spreadMethod="repeat">
+        <stop offset="0" stop-color="var(--a)"/><stop offset=".25" stop-color="var(--b)"/><stop offset=".5" stop-color="var(--c)"/><stop offset=".75" stop-color="var(--e)"/><stop offset="1" stop-color="var(--a)"/>
+        <animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="240 0" dur="18s" repeatCount="indefinite"/>
+      </linearGradient>
+      <linearGradient id="balayage" gradientUnits="userSpaceOnUse" x1="-30" y1="0" x2="330" y2="-60">
+        <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".44" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".95"/><stop offset=".56" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+        <animateTransform attributeName="gradientTransform" type="translate" values="-420 0;-420 0;420 0;420 0" keyTimes="0;.62;.84;1" dur="12s" begin="3.8s" repeatCount="indefinite"/>
+      </linearGradient>
+      <radialGradient id="etinc"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+    <g class="lettre lE"><use href="#E" class="trait"/><use href="#E" class="trait coeur"/><use href="#E" class="eclat"/><use href="#E" class="queue q3"/><use href="#E" class="queue q2"/><use href="#E" class="queue q0"/><use href="#E" class="queue q1"/></g>
+    <g class="lettre lO"><use href="#O" class="trait"/><use href="#O" class="trait coeur"/><use href="#O" class="eclat"/><use href="#O" class="queue q3"/><use href="#O" class="queue q2"/><use href="#O" class="queue q0"/><use href="#O" class="queue q1"/></g>
+    <g class="lettre lS"><use href="#S" class="trait"/><use href="#S" class="trait coeur"/><use href="#S" class="eclat"/><use href="#S" class="queue q3"/><use href="#S" class="queue q2"/><use href="#S" class="queue q0"/><use href="#S" class="queue q1"/></g>
+  </svg>
+  <div class="eclairO"></div><div class="horizonVif"></div>
+  </div>
+  
+  <div class="bas">
+    <div class="accroche">Le jour se lève sur ton navigateur.</div>
+    <div class="boutons"><a class="mot-btn fort" href="#fin">Télécharger</a><a class="mot-btn" href="#calme">Découvrir</a></div>
+    <div class="bientot">Bientôt sur Windows</div>
+  </div>
+</div>
+
+<main>
+  <div class="ecran" aria-hidden="true"></div>
+
+  <div class="vitrine" id="vitrine">
+    <img src="img/interface.jpg" alt="L'interface d'Eos : les onglets à gauche, la page d'accueil avec le mot EOS posé sur l'horizon">
+  </div>
+
+  <section class="manifeste" id="calme">
+    <div class="apparait">
+      <div class="surtitre">Le navigateur</div>
+      <h2>Calme. Libre.<br><em>À toi.</em></h2>
+      <p>Eos s'efface pour laisser la place à tes pages. Pas de bruit, pas de pubs, pas de pisteurs. Juste la lumière qu'il faut.</p>
+    </div>
+  </section>
+
+  <div class="chiffres">
+    <div class="chiffre apparait"><b>0</b><span>Pub à l'arrivée</span></div>
+    <div class="chiffre apparait"><b>600 %</b><span>De volume possible</span></div>
+    <div class="chiffre apparait"><b>0</b><span>Donnée envoyée</span></div>
+    <div class="chiffre apparait"><b>1</b><span>Teinte qui suit l'heure</span></div>
+  </div>
+
+  <section class="chap" id="fonctions">
+    <div class="rangee apparait">
+      <div class="texte">
+        <div class="num">01</div>
+        <h3>La protection,<br>enfin visible.</h3>
+        <p>Chaque site montre ce qu'Eos a bloqué pour toi. Si une page boude, un geste coupe la protection, juste là.</p>
+        <ul><li>Traceurs et pubs comptés en direct</li><li>Empreinte numérique brouillée</li><li>uBlock Origin intégré</li></ul>
+      </div>
+      <div class="visuel"><img src="img/protection.png" alt="Le panneau de protection d'Eos : 38 traceurs et 12 pubs bloqués sur youtube.com"></div>
+    </div>
+    <div class="rangee inv apparait">
+      <div class="texte">
+        <div class="num">02</div>
+        <h3>Le son,<br>jusqu'à 600 %.</h3>
+        <p>Chaque site garde son propre volume. Pour les vidéos trop basses et les appels qui chuchotent.</p>
+        <ul><li>Un volume par site, retenu</li><li>Bien au-delà de 100 %</li><li>Coupe un onglet sans toucher aux autres</li></ul>
+      </div>
+      <div class="visuel"><img src="img/volume.png" alt="Le panneau de volume d'Eos"></div>
+    </div>
+    <div class="rangee apparait">
+      <div class="texte">
+        <div class="num">03</div>
+        <h3>Un VPN,<br>d'un geste.</h3>
+        <p>Proton VPN, gratuit, dessiné comme le reste d'Eos. Un interrupteur, et tu es ailleurs.</p>
+        <ul><li>Gratuit, sans limite de données</li><li>Serveurs en Europe</li><li>Allumé ou éteint en un clic</li></ul>
+      </div>
+      <div class="visuel"><img src="img/vpn.png" alt="Le panneau VPN d'Eos, connecté aux Pays-Bas"></div>
+    </div>
+  </section>
+
+  <section class="chap centre">
+    <div class="apparait">
+      <div class="surtitre">Dès le départ</div>
+      <h2>Réglé pour toi,<br><em>pas pour eux.</em></h2>
+      <p>Tu n'as rien à chercher dans les paramètres. Eos arrive déjà comme il faut.</p>
+    </div>
+    <div class="inters apparait">
+      <div class="inter"><i></i>Pubs bloquées</div>
+      <div class="inter"><i></i>Pisteurs bloqués</div>
+      <div class="inter"><i></i>Empreinte protégée</div>
+      <div class="inter"><i></i>Télémétrie coupée</div>
+      <div class="inter non"><i></i>Données vendues <b>Jamais</b></div>
+    </div>
+  </section>
+
+  <section class="chap centre" id="sites">
+    <div class="apparait">
+      <div class="surtitre">Tes sites</div>
+      <h2>Tes sites,<br><em>dans la même lumière.</em></h2>
+      <p>Eos redessine YouTube, GitHub et Discord avec ses traits de lumière. Glisse le fil pour voir la différence.</p>
+    </div>
+    <div class="compare apparait" id="compare" style="--cp:50%">
+      <img src="img/yt_avant.jpg" alt="YouTube tel qu'il est d'habitude">
+      <img class="apres" src="img/yt_apres.jpg" alt="YouTube redessiné par Eos : fond nuit, mots espacés, grille de grandes vignettes">
+      <div class="fil"></div>
+      <span class="etiq g">Avant</span><span class="etiq d">Avec Eos</span>
+    </div>
+  </section>
+
+  <section class="chap centre" id="teinte">
+    <div class="apparait">
+      <div class="surtitre">La teinte</div>
+      <h2>Une lumière<br><em>qui suit ta journée.</em></h2>
+      <p>Tu viens de la voir passer en descendant. Dans Eos, c'est pareil : la teinte change toute seule avec l'heure.</p>
+    </div>
+    <div class="moments">
+      <div class="mom apparait" style="--m1:#140f2a;--m2:#5a3a5e;--m3:#2a1a22;--c:255,194,176"><div class="lettres">EOS</div><div class="lab">Aube<small>5 h à 9 h</small></div></div>
+      <div class="mom apparait" style="--m1:#0f3a6e;--m2:#5c9ad6;--m3:#16324e;--c:191,228,255"><div class="lettres">EOS</div><div class="lab">Jour<small>9 h à 17 h</small></div></div>
+      <div class="mom apparait" style="--m1:#1a1236;--m2:#7a3a4a;--m3:#2a160e;--c:255,190,152"><div class="lettres">EOS</div><div class="lab">Soir<small>17 h à 21 h</small></div></div>
+      <div class="mom apparait" style="--m1:#04050d;--m2:#141a3e;--m3:#070912;--c:174,188,255"><div class="lettres">EOS</div><div class="lab">Nuit<small>21 h à 5 h</small></div></div>
+    </div>
+  </section>
+
+  <section class="fin" id="fin">
+    <div class="apparait">
+      <div class="surtitre">Eos</div>
+      <h2>Le jour<br><em>se lève.</em></h2>
+      <p style="margin:0 auto">Eos arrive bientôt sur Windows.</p>
+      <div class="boutons"><span class="mot-btn fort" aria-disabled="true">Bientôt</span></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <a class="marque" href="#haut" aria-label="Eos, retour en haut">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M22.38 51.4 A28 28 0 0 1 77.62 51.4" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><path d="M4 56 H96" stroke="rgb(var(--lueur))" stroke-width="2.4" stroke-linecap="round"/></svg>
+    EOS
+  </a>
+  <small>Construit sur Firefox et Zen, logiciels libres sous licence MPL 2.0.<br>Ce site n'utilise ni pisteur, ni cookie. <a href="confidentialite.html" style="color:rgb(var(--lueur));text-decoration:none">Confidentialité</a></small>
+</footer>
+
+<script>
+var monte = 0, SOL = 1;
+function decale() { return monte; }
+</script>
+<script>
+
+const P = {
+  nuit: { c: ["#7f9dff", "#b48cff", "#ff86cf", "#7fd8ff"], f: "#020309", l: [130, 140, 255] },
+  aube: { c: ["#a98cff", "#ff8fb0", "#ffb37a", "#ffd6a0"], f: "#07050c", l: [255, 150, 140] },
+  jour: { c: ["#6fc3ff", "#a5e4ff", "#eef8ff", "#8fa8ff"], f: "#050912", l: [130, 195, 255] },
+  soir: { c: ["#ff86b8", "#ff8a5c", "#ffc56e", "#d58cff"], f: "#08050a", l: [255, 150, 100] }
+};
+const h = new Date().getHours() + new Date().getMinutes() / 60;
+let moment = new URLSearchParams(location.search).get("moment") || (h < 5 || h >= 21 ? "nuit" : h < 9 ? "aube" : h < 17 ? "jour" : "soir");
+let pal = P[moment]; const r = document.documentElement.style;
+r.setProperty("--a", pal.c[0]); r.setProperty("--b", pal.c[1]); r.setProperty("--c", pal.c[2]); r.setProperty("--e", pal.c[3]);
+let mono = { nuit: "#aebcff", aube: "#ffc2b0", jour: "#bfe4ff", soir: "#ffbe98" }[moment];
+let modes = [pal.c, [mono, mono, mono, mono], ["#ffffff", "#f1f3ff", "#ffffff", "#f1f3ff"]];
+let mode = 1;
+function teinte(i) { const c = modes[i]; ["--a", "--b", "--c", "--e"].forEach((v, k) => r.setProperty(v, c[k])); }
+teinte(mode);
+r.setProperty("--fond", pal.f); r.setProperty("--lueur", pal.l.join(","));
+
+const svg = document.querySelector("svg.mot");
+const cv = document.getElementById("ciel"), x = cv.getContext("2d");
+const cp = document.getElementById("poussiere"), y = cp.getContext("2d");
+let [lr, lg, lb] = pal.l;
+document.body.style.background = pal.f;
+let W, H, d, PW, PH, HZ = innerHeight * .5, SX = innerWidth / 2;
+const CIEL = { nuit: ["#010208", "#070b1c", "#020309"], aube: ["#05030d", "#1a0e1f", "#050309"], jour: ["#020814", "#0a1a30", "#02060d"], soir: ["#050209", "#1e0e0c", "#040206"] };
+let hhN = (new URLSearchParams(location.search).get("heure") ?? (new Date().getHours() + new Date().getMinutes() / 60)) * 1;
+let ETO = Math.min(1, Math.max(0, -Math.sin(Math.PI * (hhN - 7) / 12) * 2 + .25));
+const etoiles = Array.from({ length: 170 }, () => { const g = Math.random(); return { x: Math.random(), y: Math.pow(Math.random(), 1.4), r: g > .96 ? 1.3 : g > .8 ? .9 : .55, b: .3 + Math.random() * .7, f: .4 + Math.random() * 1.6, p: Math.random() * 6.28 }; });
+const reflets = Array.from({ length: 11 }, (_, i) => ({ dy: 5 + Math.pow(i, 1.55) * 3.2, w: 14 + Math.random() * 40, dx: (Math.random() - .5) * 140, f: .3 + Math.random() * .6, p: Math.random() * 6.28 }));
+let filante = null, prochaine = 7;
+function fond() {
+  d = Math.min(devicePixelRatio || 1, 1);
+  W = cv.width = Math.round(innerWidth * d * .5); H = cv.height = Math.round(innerHeight * d * .5);
+  const s = .5 * d, cy = H * .47;
+  x.clearRect(0, 0, W, H);
+  const b0 = svg.getBoundingClientRect(); const dec = decale(); HZ = b0.top + dec + 115 * b0.width / 360; SX = b0.left + 170 * b0.width / 360;
+  const [cH, cM, cB] = CIEL[moment], hz = HZ * s;
+  let cg = x.createLinearGradient(0, 0, 0, hz);
+  cg.addColorStop(0, cH); cg.addColorStop(.55, cH); cg.addColorStop(1, cM);
+  x.fillStyle = cg; x.fillRect(0, 0, W, hz);
+  cg = x.createLinearGradient(0, hz, 0, H);
+  cg.addColorStop(0, cM); cg.addColorStop(.45, cB); cg.addColorStop(1, cB);
+  x.fillStyle = cg; x.fillRect(0, hz, W, H - hz);
+  for (const el of document.querySelectorAll(".brume")) el.style.top = HZ + "px";
+  let g = x.createRadialGradient(W / 2, cy, 0, W / 2, cy, Math.max(W, H) * .55);
+  g.addColorStop(0, `rgba(${lr},${lg},${lb},.15)`); g.addColorStop(.35, `rgba(${lr},${lg},${lb},.035)`); g.addColorStop(1, "rgba(0,0,0,0)");
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  const b = svg.getBoundingClientRect(), k = b.width / 360;
+  const sx = (b.left + 170 * k) * s, hzY = (b.top + dec + 115 * k) * s, R0 = 52 * k * s;
+  const hh = hhN;
+  const haut = Math.sin(Math.PI * (hh - 7) / 12);
+  const sy = hzY - haut * R0 * 1.6 - R0 * .15;
+  x.save(); x.beginPath(); x.rect(0, 0, W, hzY + R0 * .05); x.clip();
+  const sa = (haut > 0 ? .55 : .22) * SOL;
+  let sg = x.createRadialGradient(sx, sy, 0, sx, sy, R0 * 1.25);
+  sg.addColorStop(0, `rgba(${Math.min(255, lr + 90)},${Math.min(255, lg + 70)},${Math.min(255, lb + 40)},${sa * .5})`);
+  sg.addColorStop(.55, `rgba(${lr},${lg},${lb},${sa * .22})`); sg.addColorStop(1, "rgba(0,0,0,0)");
+  x.fillStyle = sg; x.fillRect(0, 0, W, H); x.restore();
+  sg = x.createRadialGradient(sx, hzY, 0, sx, hzY, R0 * 3.2);
+  sg.addColorStop(0, `rgba(${lr},${lg},${lb},${.16 * SOL})`); sg.addColorStop(1, "rgba(0,0,0,0)");
+  x.save(); x.translate(sx, hzY); x.scale(1, .3); x.translate(-sx, -hzY); x.fillStyle = sg; x.fillRect(0, 0, W, H * 3); x.restore();
+  PW = cp.width = innerWidth; PH = cp.height = innerHeight;
+}
+let attente; addEventListener("resize", () => { clearTimeout(attente); attente = setTimeout(fond, 150); });
+fond(); setInterval(fond, 60000);
+const pous = Array.from({ length: 46 }, () => ({ x: Math.random(), y: Math.random(), v: .004 + Math.random() * .01, r: .5 + Math.random() * 1.1, p: Math.random() * 6.28, f: .3 + Math.random() * .8 }));
+let coul = `${Math.min(255, lr + 80)},${Math.min(255, lg + 80)},${Math.min(255, lb + 60)}`;
+const t0 = performance.now(); let dern = t0;
+function poussiere(now) {
+  requestAnimationFrame(poussiere);
+  if (now - dern < 33) return;
+  const t = (now - t0) / 1000, dt = Math.min(.1, (now - dern) / 1000); dern = now;
+  const monte = Math.min(1, Math.max(0, (t - .6) / 3));
+  y.clearRect(0, 0, PW, PH);
+  if (ETO > 0) {
+    for (const e of etoiles) {
+      const ey = e.y * (HZ - 10); const fondu = Math.min(1, (HZ - ey) / 120);
+      const al = monte * ETO * e.b * (.55 + .45 * Math.sin(t * e.f + e.p)) * fondu * .85;
+      if (al < .02) continue;
+      y.fillStyle = `rgba(225,232,255,${al})`; y.beginPath(); y.arc(e.x * PW, ey, e.r, 0, 6.283); y.fill();
+    }
+    if (!filante && t > prochaine) { const a = .35 + Math.random() * .25; filante = { x: PW * (.15 + Math.random() * .55), y: HZ * (.08 + Math.random() * .3), a, n: 0, L: 120 + Math.random() * 90 }; }
+    if (filante) {
+      filante.n += dt / 1.1; const n = filante.n, dist = n * PW * .28, hx = filante.x + Math.cos(filante.a) * dist, hy = filante.y + Math.sin(filante.a) * dist;
+      const L = filante.L * Math.min(1, n * 3), tx = hx - Math.cos(filante.a) * L, ty = hy - Math.sin(filante.a) * L, al = Math.sin(Math.PI * Math.min(1, n)) * ETO;
+      const fg = y.createLinearGradient(hx, hy, tx, ty); fg.addColorStop(0, `rgba(255,255,255,${al})`); fg.addColorStop(.25, `rgba(${coul},${al * .5})`); fg.addColorStop(1, `rgba(${coul},0)`);
+      y.strokeStyle = fg; y.lineWidth = 1.2; y.lineCap = "round"; y.beginPath(); y.moveTo(hx, hy); y.lineTo(tx, ty); y.stroke();
+      if (n >= 1) { filante = null; prochaine = t + 18 + Math.random() * 35; }
+    }
+  }
+  for (const rf of reflets) {
+    const al = monte * Math.max(0, .02 + .045 * Math.sin(t * rf.f + rf.p)) * Math.max(0, 1 - rf.dy / 260);
+    if (al <= .005) continue;
+    const cx = SX + rf.dx + Math.sin(t * .15 + rf.p) * 18, ry = HZ + rf.dy, w = rf.w * (1 + rf.dy / 200);
+    const wg = y.createLinearGradient(cx - w, 0, cx + w, 0); wg.addColorStop(0, `rgba(${coul},0)`); wg.addColorStop(.5, `rgba(${coul},${al})`); wg.addColorStop(1, `rgba(${coul},0)`);
+    y.fillStyle = wg; y.fillRect(cx - w, ry, w * 2, 1);
+  }
+  for (const p of pous) {
+    p.y -= p.v * dt; if (p.y < -.02) { p.y = 1.02; p.x = Math.random(); }
+    const al = monte * (.18 + .22 * Math.sin(t * p.f + p.p)) * Math.min(1, p.y * 3);
+    if (al <= 0) continue;
+    y.fillStyle = `rgba(${coul},${al})`;
+    y.beginPath(); y.arc((p.x + .01 * Math.sin(t * .2 + p.p)) * PW, p.y * PH, p.r, 0, 6.283); y.fill();
+  }
+}
+requestAnimationFrame(poussiere);
+
+(() => { const t = document.createElement("canvas"); t.width = t.height = 160; const c = t.getContext("2d"), im = c.createImageData(160, 160);
+  for (let i = 0; i < im.data.length; i += 4) { const v = Math.random() * 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; }
+  c.putImageData(im, 0, 0); const g = document.getElementById("grain").style; g.background = `url(${t.toDataURL()})`; g.backgroundSize = (160 / (devicePixelRatio || 1)) + "px"; })();
+
+const centres = { E: 28, O: 140, S: 252 };
+addEventListener("pointermove", e => {
+  r.setProperty("--px", ((e.clientX / innerWidth - .5) * -12) + "px"); r.setProperty("--py", ((e.clientY / innerHeight - .5) * -8) + "px");
+  const b = svg.getBoundingClientRect(), k = b.width / 360;
+  for (const [l, cx] of Object.entries(centres)) {
+    const px = b.left + (cx + 30) * k, py = b.top + (50 + 14) * k, dist = Math.hypot(e.clientX - px, e.clientY - py);
+    r.setProperty("--p" + l, Math.max(0, 1 - dist / (130 * k * 1.6)).toFixed(3));
+  }
+}, { passive: true });
+
+
+</script>
+<script>
+const racine = document.documentElement;
+const scene = document.querySelector(".scene");
+const vitrine = document.getElementById("vitrine");
+const heureTxt = document.getElementById("heureTxt");
+
+const ETAPES = [
+  { p: 0.00, n: "Nuit",  s: ["#04050d", "#0b0f26", "#1c2150", "#05060c"], l: [174, 188, 255], nuit: 1 },
+  { p: 0.14, n: "Aube",  s: ["#0b0f2a", "#2c2452", "#c46a6a", "#120c14"], l: [255, 180, 160], nuit: .45 },
+  { p: 0.30, n: "Aube",  s: ["#1b2a5a", "#7a5a8a", "#ffb08a", "#1c1418"], l: [255, 194, 176], nuit: 0 },
+  { p: 0.50, n: "Jour",  s: ["#0e3768", "#3f7fc2", "#a9d8ff", "#0c1a2a"], l: [191, 228, 255], nuit: 0 },
+  { p: 0.68, n: "Jour",  s: ["#123a68", "#4a7fb8", "#cfe0f0", "#101a26"], l: [205, 230, 255], nuit: 0 },
+  { p: 0.82, n: "Soir",  s: ["#1a1840", "#6a3656", "#ff9a5c", "#1a0e0c"], l: [255, 190, 152], nuit: .2 },
+  { p: 1.00, n: "Nuit",  s: ["#04050d", "#0d1030", "#2a2050", "#05060c"], l: [174, 188, 255], nuit: 1 }
+];
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+ETAPES.forEach(e => e.c = e.s.map(hex));
+const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+const rgb = a => `rgb(${a.join(",")})`;
+
+function journee(p) {
+  let i = 0; while (i < ETAPES.length - 2 && p > ETAPES[i + 1].p) i++;
+  const A = ETAPES[i], B = ETAPES[i + 1];
+  const t = Math.min(1, Math.max(0, (p - A.p) / (B.p - A.p)));
+  const e = t * t * (3 - 2 * t);
+  for (let k = 0; k < 4; k++) r.setProperty("--s" + (k + 1), rgb(mix(A.c[k], B.c[k], e)));
+  const l = mix(A.l, B.l, e);
+  r.setProperty("--lueur", l.join(","));
+  r.setProperty("--nuit", (A.nuit + (B.nuit - A.nuit) * e).toFixed(3));
+  const nomH = e < .5 ? A.n : B.n; heureTxt.textContent = (typeof LANGUE !== "undefined" && LANGUE === "en") ? ({ Nuit: "Night", Aube: "Dawn", Jour: "Day", Soir: "Dusk" })[nomH] : nomH;
+  const q = Math.min(1, Math.max(0, (p - .08) / .8));
+  const tri = 1 - Math.abs(2 * q - 1);
+  const haut = tri * (2 - tri);
+  r.setProperty("--sx", (12 + q * 76) + "%");
+  r.setProperty("--sy", (104 - haut * 90) + "%");
+  r.setProperty("--ro", (Math.max(0, haut) * .9).toFixed(3));
+}
+
+let cible = 0, actuel = -1, anime = false, enJour = false;
+function glisse() {
+  if (actuel < 0) actuel = cible;
+  actuel += (cible - actuel) * .06;
+  if (enJour) journee(actuel);
+  if (Math.abs(cible - actuel) > .0002) requestAnimationFrame(glisse); else { actuel = cible; if (enJour) journee(actuel); anime = false; }
+}
+
+function defile() {
+  const k = Math.min(1.2, scrollY / innerHeight);
+  monte = k * innerHeight * .32;
+  r.setProperty("--monte", monte + "px");
+  r.setProperty("--fondu", Math.max(0, 1 - k * 2.4).toFixed(3));
+  r.setProperty("--jo", Math.min(1, k * 1.25).toFixed(3));
+  const n = Math.min(1, Math.max(0, (k - .55) * 3));
+  r.setProperty("--nav", n.toFixed(3));
+  document.getElementById("nav").classList.toggle("vue", n > .5);
+  const sol = Math.round(Math.max(0, 1 - k * 1.6) * 10) / 10;
+  if (sol !== SOL) { SOL = sol; if (typeof fond === "function") fond(); }
+  const vb = vitrine.getBoundingClientRect();
+  r.setProperty("--bascule", Math.min(1, Math.max(0, (vb.top - innerHeight * .12) / (innerHeight * .75))).toFixed(3));
+  cible = Math.min(1, Math.max(0, scrollY / (document.documentElement.scrollHeight - innerHeight)));
+  enJour = k > .02;
+  if (!enJour) r.setProperty("--lueur", pal.l.join(","));
+  if (!anime) { anime = true; requestAnimationFrame(glisse); }
+  document.querySelectorAll(".visuel img").forEach(im => { const b = im.parentNode.getBoundingClientRect(); im.style.setProperty("--par", ((b.top + b.height / 2 - innerHeight / 2) * -.08).toFixed(1)); });
+}
+addEventListener("scroll", () => requestAnimationFrame(defile), { passive: true });
+addEventListener("resize", defile);
+defile();
+
+const obs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("vu"); obs.unobserve(e.target); } }), { threshold: .15 });
+document.querySelectorAll(".apparait").forEach(el => obs.observe(el));
+
+const cmp = document.getElementById("compare");
+let tire = false;
+const place = ev => { const b = cmp.getBoundingClientRect(); const p = Math.min(100, Math.max(0, (ev.clientX - b.left) / b.width * 100)); cmp.style.setProperty("--cp", p + "%"); };
+cmp.addEventListener("pointerdown", ev => { tire = true; cmp.setPointerCapture(ev.pointerId); place(ev); });
+cmp.addEventListener("pointermove", ev => { if (tire) place(ev); });
+cmp.addEventListener("pointerup", () => tire = false);
+
+const TR = {"17 h à 21 h": "5 pm to 9 pm", "21 h à 5 h": "9 pm to 5 am", "5 h à 9 h": "5 am to 9 am", "9 h à 17 h": "9 am to 5 pm", "Allumé ou éteint en un clic": "On or off in one click", "Aube": "Dawn", "Avant": "Before", "Avec Eos": "With Eos", "Bien au-delà de 100 %": "Far beyond 100 %", "Bientôt sur Windows": "Coming soon to Windows", "Bientôt": "Coming soon", "Calme. Libre.": "Calm. Free.", "Ce site n'utilise ni pisteur, ni cookie.": "This site uses no trackers and no cookies.", "Chaque site garde son propre volume. Pour les vidéos trop basses et les appels qui chuchotent.": "Every site keeps its own volume. For videos that are too quiet and calls that whisper.", "Chaque site montre ce qu'Eos a bloqué pour toi. Si une page boude, un geste coupe la protection, juste là.": "Every site shows what Eos blocked for you. If a page acts up, one gesture turns protection off, right there.", "Construit sur Firefox et Zen, logiciels libres sous licence MPL 2.0.": "Built on Firefox and Zen, free software under the MPL 2.0 license.", "Coupe un onglet sans toucher aux autres": "Mute one tab without touching the others", "De volume possible": "Volume boost", "Donnée envoyée": "Data sent", "Données vendues": "Data sold", "Dès le départ": "Out of the box", "Découvrir": "Discover", "Empreinte numérique brouillée": "Fingerprint scrambled", "Empreinte protégée": "Fingerprint protected", "Eos arrive bientôt sur Windows.": "Eos is coming soon to Windows.", "Eos redessine YouTube, GitHub et Discord avec ses traits de lumière. Glisse le fil pour voir la différence.": "Eos redraws YouTube, GitHub and Discord with its lines of light. Drag the line to see the difference.", "Eos s'efface pour laisser la place à tes pages. Pas de bruit, pas de pubs, pas de pisteurs. Juste la lumière qu'il faut.": "Eos steps aside to make room for your pages. No noise, no ads, no trackers. Just the right light.", "Fonctions": "Features", "Gratuit, sans limite de données": "Free, no data cap", "Jamais": "Never", "Jour": "Day", "La protection,": "Protection,", "La teinte": "The tint", "Le jour se lève sur ton navigateur.": "The day rises on your browser.", "Le jour": "The day", "Le navigateur": "The browser", "Le son,": "Sound,", "Nuit": "Night", "Pisteurs bloqués": "Trackers blocked", "Proton VPN, gratuit, dessiné comme le reste d'Eos. Un interrupteur, et tu es ailleurs.": "Proton VPN, free, drawn like the rest of Eos. One switch, and you are somewhere else.", "Pub à l'arrivée": "Ads on arrival", "Pubs bloquées": "Ads blocked", "Réglé pour toi,": "Tuned for you,", "Serveurs en Europe": "Servers in Europe", "Sites": "Sites", "Soir": "Dusk", "Teinte qui suit l'heure": "Tint that follows the hour", "Teinte": "Tint", "Confidentialité": "Privacy", "Tes sites,": "Your sites,", "Tes sites": "Your sites", "Traceurs et pubs comptés en direct": "Trackers and ads counted live", "Tu n'as rien à chercher dans les paramètres. Eos arrive déjà comme il faut.": "Nothing to dig for in the settings. Eos arrives ready.", "Tu viens de la voir passer en descendant. Dans Eos, c'est pareil : la teinte change toute seule avec l'heure.": "You just watched it pass as you scrolled. Eos does the same: the tint changes on its own with the hour.", "Télécharger": "Download", "Télémétrie coupée": "Telemetry off", "Un VPN,": "A VPN,", "Un volume par site, retenu": "One volume per site, remembered", "Une lumière": "A light", "d'un geste.": "in one gesture.", "dans la même lumière.": "in the same light.", "enfin visible.": "finally visible.", "jusqu'à 600 %.": "up to 600 %.", "pas pour eux.": "not for them.", "qui suit ta journée.": "that follows your day.", "se lève.": "rises.", "uBlock Origin intégré": "uBlock Origin built in", "À toi.": "Yours."};
+const NOMS_EN = { Nuit: "Night", Aube: "Dawn", Jour: "Day", Soir: "Dusk" };
+let LANGUE = "fr";
+const noeuds = [];
+(function () { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n; while (n = w.nextNode()) { const s = n.nodeValue.trim(); if (TR[s] && n.parentElement.id !== "heureTxt") noeuds.push([n, n.nodeValue, n.nodeValue.replace(s, TR[s])]); } })();
+function langue(l) {
+  LANGUE = l; document.documentElement.lang = l;
+  noeuds.forEach(([n, fr, en]) => n.nodeValue = l === "en" ? en : fr);
+  document.title = l === "en" ? "Eos, the browser" : "Eos, le navigateur";
+  document.querySelectorAll(".visuel img").forEach(im => { const s = im.getAttribute("src").replace("_en.png", ".png"); im.src = l === "en" ? s.replace(".png", "_en.png") : s; });
+  const vi = document.querySelector(".vitrine img"); vi.src = l === "en" ? "img/interface.jpg" : "img/interface_fr.jpg";
+  document.querySelectorAll(".langue button").forEach(b => b.classList.toggle("on", b.dataset.l === l));
+  try { localStorage.setItem("eos-langue", l); } catch (e) {}
+  defile();
+}
+document.querySelectorAll(".langue button").forEach(b => b.addEventListener("click", () => langue(b.dataset.l)));
+let choix = null; try { choix = localStorage.getItem("eos-langue"); } catch (e) {}
+langue(choix || ((navigator.language || "en").toLowerCase().startsWith("fr") ? "fr" : "en"));
+</script>
+</body>
+</html>
