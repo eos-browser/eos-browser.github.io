@@ -39,13 +39,14 @@ footer{max-width:760px;margin:0 auto;padding:6vh 7vw 8vh;font-weight:300;font-si
 footer::before{content:"";position:absolute;left:7vw;right:7vw;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(var(--t),.4),transparent)}
 [data-l]{display:none}
 html[lang="fr"] [data-l="fr"],html[lang="en"] [data-l="en"]{display:revert}
+.langue-choix{appearance:none;-webkit-appearance:none;background:transparent;border:0;margin-right:34px;padding:4px 14px 4px 0;cursor:pointer;font:300 10px "Outfit",sans-serif;letter-spacing:.3em;text-transform:uppercase;color:rgba(233,236,245,.55);transition:color .4s;background-image:linear-gradient(45deg,transparent 50%,rgba(233,236,245,.45) 50%),linear-gradient(135deg,rgba(233,236,245,.45) 50%,transparent 50%);background-position:right 4px center,right 0 center;background-size:4px 4px;background-repeat:no-repeat}.langue-choix:hover,.langue-choix:focus-visible{color:#fff;outline:0}.langue-choix option{background:#0b0c18;color:#e9ecf5;letter-spacing:normal;text-transform:none}
 </style>
 </head>
 <body>
 <header class="haut">
   <nav>
     <a class="marque" href="index.html"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M22.38 51.4 A28 28 0 0 1 77.62 51.4" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" style="filter:drop-shadow(0 0 4px rgb(var(--t)))"/><path d="M4 56 H96" stroke="rgb(var(--t))" stroke-width="2.4" stroke-linecap="round"/></svg>EOS</a>
-    <div class="langue"><button data-b="fr">FR</button><button data-b="en">EN</button></div>
+    <select class="langue-choix" aria-label="Language"></select>
   </nav>
   <div class="surtitre"><span data-l="fr">Confidentialité</span><span data-l="en">Privacy</span></div>
   <h1><span data-l="fr">Ce qu'Eos sait de toi : rien.</span><span data-l="en">What Eos knows about you: nothing.</span></h1>
@@ -132,15 +133,42 @@ html[lang="fr"] [data-l="fr"],html[lang="en"] [data-l="en"]{display:revert}
 </footer>
 
 <script>
-function langue(l) {
-  document.documentElement.lang = l;
-  document.title = l === "en" ? "Eos, privacy" : "Eos, confidentialité";
-  document.querySelectorAll(".langue button").forEach(b => b.classList.toggle("on", b.dataset.b === l));
+const LANGUES = {"en": "English", "fr": "Français", "ar": "العربية", "bg": "Български", "bs": "Bosanski", "ca": "Català", "cs": "Čeština", "cy": "Cymraeg", "da": "Dansk", "de": "Deutsch", "el": "Ελληνικά", "es": "Español", "et": "Eesti", "fa": "فارسی", "fi": "Suomi", "ga": "Gaeilge", "he": "עברית", "hu": "Magyar", "id": "Bahasa Indonesia", "is": "Íslenska", "it": "Italiano", "ja": "日本語", "ko": "한국어", "lt": "Lietuvių", "nb": "Norsk bokmål", "nl": "Nederlands", "nn": "Norsk nynorsk", "pl": "Polski", "pt-BR": "Português (Brasil)", "pt-PT": "Português (Portugal)", "ro": "Română", "ru": "Русский", "sk": "Slovenčina", "sv": "Svenska", "th": "ไทย", "tr": "Türkçe", "uk": "Українська", "vi": "Tiếng Việt", "zh-CN": "简体中文", "zh-TW": "繁體中文"};
+function langueVisiteur() {
+  let c = null; try { c = localStorage.getItem("eos-langue"); } catch (e) {}
+  if (c && LANGUES[c]) return c;
+  for (const brut of (navigator.languages || [navigator.language || "en"])) {
+    const l = String(brut);
+    const [b, r] = l.split("-");
+    const exact = b.toLowerCase() + (r ? "-" + r.toUpperCase() : "");
+    if (LANGUES[exact]) return exact;
+    const base = b.toLowerCase() === "no" ? "nb" : b.toLowerCase() === "pt" ? "pt-PT" : b.toLowerCase() === "zh" ? "zh-CN" : b.toLowerCase();
+    if (LANGUES[base]) return base;
+  }
+  return "en";
+}
+async function chargerLangue(l) {
+  if (l === "fr" || l === "en") return null;
+  try { const r = await fetch("langues/" + l + ".json"); if (r.ok) return await r.json(); } catch (e) {}
+  return null;
+}
+function brancherChoix(f) {
+  document.querySelectorAll(".langue-choix").forEach(s => { s.innerHTML = Object.entries(LANGUES).map(([k, v]) => '<option value="' + k + '">' + v + '</option>').join(""); s.addEventListener("change", () => f(s.value)); });
+}
+const blocsEn = [...document.querySelectorAll('[data-l="en"]')].filter(e => !e.parentElement.closest('[data-l="en"]'));
+const origEn = blocsEn.map(e => e.innerHTML);
+async function langue(l) {
+  const t = await chargerLangue(l);
+  if (l !== "fr" && l !== "en" && !t) l = "en";
+  blocsEn.forEach((e, i) => e.innerHTML = (t && t.confidentialite && t.confidentialite[i]) || origEn[i]);
+  document.documentElement.lang = l === "fr" ? "fr" : "en";
+  document.documentElement.setAttribute("data-vraie-langue", l);
+  document.title = l === "fr" ? "Eos, confidentialité" : (t && t.titre) || "Eos, privacy";
+  document.querySelectorAll(".langue-choix").forEach(s => s.value = l);
   try { localStorage.setItem("eos-langue", l); } catch (e) {}
 }
-document.querySelectorAll(".langue button").forEach(b => b.addEventListener("click", () => langue(b.dataset.b)));
-let choix = null; try { choix = localStorage.getItem("eos-langue"); } catch (e) {}
-langue(choix || ("en"));
+brancherChoix(langue);
+langue(langueVisiteur());
 </script>
 </body>
 </html>

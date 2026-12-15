@@ -195,6 +195,7 @@ footer small{font-weight:300;font-size:12px;letter-spacing:.06em;color:rgba(233,
 .langue button.on{color:#fff;text-shadow:0 0 10px rgba(var(--lueur),.8)}
 .nav .droite{display:flex;align-items:center}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+.langue-choix{appearance:none;-webkit-appearance:none;background:transparent;border:0;margin-right:34px;padding:4px 14px 4px 0;cursor:pointer;font:300 10px "Outfit",sans-serif;letter-spacing:.3em;text-transform:uppercase;color:rgba(233,236,245,.55);transition:color .4s;background-image:linear-gradient(45deg,transparent 50%,rgba(233,236,245,.45) 50%),linear-gradient(135deg,rgba(233,236,245,.45) 50%,transparent 50%);background-position:right 4px center,right 0 center;background-size:4px 4px;background-repeat:no-repeat}.langue-choix:hover,.langue-choix:focus-visible{color:#fff;outline:0}.langue-choix option{background:#0b0c18;color:#e9ecf5;letter-spacing:normal;text-transform:none}
 </style>
 </head>
 <body>
@@ -216,7 +217,7 @@ footer small{font-weight:300;font-size:12px;letter-spacing:.06em;color:rgba(233,
     EOS
   </a>
   <nav aria-label="Sections"><a class="mot-btn" href="#fonctions">Fonctions</a><a class="mot-btn" href="#sites">Sites</a><a class="mot-btn" href="#teinte">Teinte</a></nav>
-  <div class="droite"><div class="langue" role="group" aria-label="Langue"><button data-l="fr">FR</button><button data-l="en">EN</button></div><a class="mot-btn fort" href="#fin">Télécharger</a></div>
+  <div class="droite"><select class="langue-choix" aria-label="Language"></select><a class="mot-btn fort" href="#fin">Télécharger</a></div>
 </header>
 <div class="heure" aria-hidden="true"><i></i><span id="heureTxt">Nuit</span></div>
 
@@ -558,7 +559,7 @@ function journee(p) {
   const l = mix(A.l, B.l, e);
   r.setProperty("--lueur", l.join(","));
   r.setProperty("--nuit", (A.nuit + (B.nuit - A.nuit) * e).toFixed(3));
-  const nomH = e < .5 ? A.n : B.n; heureTxt.textContent = (typeof LANGUE !== "undefined" && LANGUE === "en") ? ({ Nuit: "Night", Aube: "Dawn", Jour: "Day", Soir: "Dusk" })[nomH] : nomH;
+  const nomH = e < .5 ? A.n : B.n; heureTxt.textContent = typeof nomPhase === "function" ? nomPhase(nomH) : nomH;
   const q = Math.min(1, Math.max(0, (p - .08) / .8));
   const tri = 1 - Math.abs(2 * q - 1);
   const haut = tri * (2 - tri);
@@ -609,23 +610,47 @@ cmp.addEventListener("pointermove", ev => { if (tire) place(ev); });
 cmp.addEventListener("pointerup", () => tire = false);
 
 const TR = {"17 h à 21 h": "5 pm to 9 pm", "21 h à 5 h": "9 pm to 5 am", "5 h à 9 h": "5 am to 9 am", "9 h à 17 h": "9 am to 5 pm", "Allumé ou éteint en un clic": "On or off in one click", "Aube": "Dawn", "Avant": "Before", "Avec Eos": "With Eos", "Bien au-delà de 100 %": "Far beyond 100 %", "Disponible sur Windows": "Available on Windows", "Bientôt": "Coming soon", "Calme. Libre.": "Calm. Free.", "Ce site n'utilise ni pisteur, ni cookie.": "This site uses no trackers and no cookies.", "Chaque site garde son propre volume. Pour les vidéos trop basses et les appels qui chuchotent.": "Every site keeps its own volume. For videos that are too quiet and calls that whisper.", "Chaque site montre ce qu'Eos a bloqué pour toi. Si une page boude, un geste coupe la protection, juste là.": "Every site shows what Eos blocked for you. If a page acts up, one gesture turns protection off, right there.", "Construit sur Firefox et Zen, logiciels libres sous licence MPL 2.0.": "Built on Firefox and Zen, free software under the MPL 2.0 license.", "Coupe un onglet sans toucher aux autres": "Mute one tab without touching the others", "De volume possible": "Volume boost", "Donnée envoyée": "Data sent", "Données vendues": "Data sold", "Dès le départ": "Out of the box", "Découvrir": "Discover", "Empreinte numérique brouillée": "Fingerprint scrambled", "Empreinte protégée": "Fingerprint protected", "Pour Windows 10 et 11, en 64 bits.": "For Windows 10 and 11, 64-bit.", "Windows peut afficher un avertissement au lancement : choisis « Informations complémentaires », puis « Exécuter quand même ».": "Windows may show a warning on launch: choose “More info”, then “Run anyway”.", "Code source disponible sur demande.": "Source code available on request.", "Eos redessine YouTube, GitHub et Discord avec ses traits de lumière. Glisse le fil pour voir la différence.": "Eos redraws YouTube, GitHub and Discord with its lines of light. Drag the line to see the difference.", "Eos s'efface pour laisser la place à tes pages. Pas de bruit, pas de pubs, pas de pisteurs. Juste la lumière qu'il faut.": "Eos steps aside to make room for your pages. No noise, no ads, no trackers. Just the right light.", "Fonctions": "Features", "Gratuit, sans limite de données": "Free, no data cap", "Jamais": "Never", "Jour": "Day", "La protection,": "Protection,", "La teinte": "The tint", "Le jour se lève sur ton navigateur.": "The day rises on your browser.", "Le jour": "The day", "Le navigateur": "The browser", "Le son,": "Sound,", "Nuit": "Night", "Pisteurs bloqués": "Trackers blocked", "Proton VPN, gratuit, dessiné comme le reste d'Eos. Un interrupteur, et tu es ailleurs.": "Proton VPN, free, drawn like the rest of Eos. One switch, and you are somewhere else.", "Pub à l'arrivée": "Ads on arrival", "Pubs bloquées": "Ads blocked", "Réglé pour toi,": "Tuned for you,", "Serveurs en Europe": "Servers in Europe", "Sites": "Sites", "Soir": "Dusk", "Teinte qui suit l'heure": "Tint that follows the hour", "Teinte": "Tint", "Confidentialité": "Privacy", "Tes sites,": "Your sites,", "Tes sites": "Your sites", "Traceurs et pubs comptés en direct": "Trackers and ads counted live", "Tu n'as rien à chercher dans les paramètres. Eos arrive déjà comme il faut.": "Nothing to dig for in the settings. Eos arrives ready.", "Tu viens de la voir passer en descendant. Dans Eos, c'est pareil : la teinte change toute seule avec l'heure.": "You just watched it pass as you scrolled. Eos does the same: the tint changes on its own with the hour.", "Télécharger": "Download", "Télémétrie coupée": "Telemetry off", "Un VPN,": "A VPN,", "Un volume par site, retenu": "One volume per site, remembered", "Une lumière": "A light", "d'un geste.": "in one gesture.", "dans la même lumière.": "in the same light.", "enfin visible.": "finally visible.", "jusqu'à 600 %.": "up to 600 %.", "pas pour eux.": "not for them.", "qui suit ta journée.": "that follows your day.", "se lève.": "rises.", "uBlock Origin intégré": "uBlock Origin built in", "À toi.": "Yours."};
+const LANGUES = {"en": "English", "fr": "Français", "ar": "العربية", "bg": "Български", "bs": "Bosanski", "ca": "Català", "cs": "Čeština", "cy": "Cymraeg", "da": "Dansk", "de": "Deutsch", "el": "Ελληνικά", "es": "Español", "et": "Eesti", "fa": "فارسی", "fi": "Suomi", "ga": "Gaeilge", "he": "עברית", "hu": "Magyar", "id": "Bahasa Indonesia", "is": "Íslenska", "it": "Italiano", "ja": "日本語", "ko": "한국어", "lt": "Lietuvių", "nb": "Norsk bokmål", "nl": "Nederlands", "nn": "Norsk nynorsk", "pl": "Polski", "pt-BR": "Português (Brasil)", "pt-PT": "Português (Portugal)", "ro": "Română", "ru": "Русский", "sk": "Slovenčina", "sv": "Svenska", "th": "ไทย", "tr": "Türkçe", "uk": "Українська", "vi": "Tiếng Việt", "zh-CN": "简体中文", "zh-TW": "繁體中文"};
+function langueVisiteur() {
+  let c = null; try { c = localStorage.getItem("eos-langue"); } catch (e) {}
+  if (c && LANGUES[c]) return c;
+  for (const brut of (navigator.languages || [navigator.language || "en"])) {
+    const l = String(brut);
+    const [b, r] = l.split("-");
+    const exact = b.toLowerCase() + (r ? "-" + r.toUpperCase() : "");
+    if (LANGUES[exact]) return exact;
+    const base = b.toLowerCase() === "no" ? "nb" : b.toLowerCase() === "pt" ? "pt-PT" : b.toLowerCase() === "zh" ? "zh-CN" : b.toLowerCase();
+    if (LANGUES[base]) return base;
+  }
+  return "en";
+}
+async function chargerLangue(l) {
+  if (l === "fr" || l === "en") return null;
+  try { const r = await fetch("langues/" + l + ".json"); if (r.ok) return await r.json(); } catch (e) {}
+  return null;
+}
+function brancherChoix(f) {
+  document.querySelectorAll(".langue-choix").forEach(s => { s.innerHTML = Object.entries(LANGUES).map(([k, v]) => '<option value="' + k + '">' + v + '</option>').join(""); s.addEventListener("change", () => f(s.value)); });
+}
+let LANGUE = "en", TRX = null;
 const NOMS_EN = { Nuit: "Night", Aube: "Dawn", Jour: "Day", Soir: "Dusk" };
-let LANGUE = "fr";
+function nomPhase(n) { if (LANGUE === "fr") return n; return (TRX && TRX.phases && TRX.phases[n]) || NOMS_EN[n] || n; }
 const noeuds = [];
-(function () { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n; while (n = w.nextNode()) { const s = n.nodeValue.trim(); if (TR[s] && n.parentElement.id !== "heureTxt") noeuds.push([n, n.nodeValue, n.nodeValue.replace(s, TR[s])]); } })();
-function langue(l) {
+(function () { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n; while (n = w.nextNode()) { const s = n.nodeValue.trim(); if (TR[s] && n.parentElement.id !== "heureTxt") noeuds.push([n, n.nodeValue, s]); } })();
+async function langue(l) {
+  TRX = await chargerLangue(l);
+  if (l !== "fr" && l !== "en" && !TRX) l = "en";
   LANGUE = l; document.documentElement.lang = l;
-  noeuds.forEach(([n, fr, en]) => n.nodeValue = l === "en" ? en : fr);
-  document.title = l === "en" ? "Eos, the browser" : "Eos, le navigateur";
-  document.querySelectorAll(".visuel img").forEach(im => { const s = im.getAttribute("src").replace("_en.png", ".png"); im.src = l === "en" ? s.replace(".png", "_en.png") : s; });
-  const vi = document.querySelector(".vitrine img"); vi.src = l === "en" ? "img/interface.jpg" : "img/interface_fr.jpg";
-  document.querySelectorAll(".langue button").forEach(b => b.classList.toggle("on", b.dataset.l === l));
+  noeuds.forEach(([n, fr, cle]) => { const t = l === "fr" ? cle : (TRX && TRX.accueil && TRX.accueil[cle]) || TR[cle]; n.nodeValue = fr.replace(cle, t); });
+  document.title = l === "fr" ? "Eos, le navigateur" : l === "en" ? "Eos, the browser" : ((TRX && TRX.titreAccueil) || "Eos, the browser");
+  document.querySelectorAll(".visuel img").forEach(im => { const s = im.getAttribute("src").replace("_en.png", ".png"); im.src = l === "fr" ? s : s.replace(".png", "_en.png"); });
+  const vi = document.querySelector(".vitrine img"); vi.src = l === "fr" ? "img/interface_fr.jpg" : "img/interface.jpg";
+  document.querySelectorAll(".langue-choix").forEach(s => s.value = l);
   try { localStorage.setItem("eos-langue", l); } catch (e) {}
   defile();
 }
-document.querySelectorAll(".langue button").forEach(b => b.addEventListener("click", () => langue(b.dataset.l)));
-let choix = null; try { choix = localStorage.getItem("eos-langue"); } catch (e) {}
-langue(choix || ("en"));
+brancherChoix(langue);
+langue(langueVisiteur());
 </script>
 </body>
 </html>
