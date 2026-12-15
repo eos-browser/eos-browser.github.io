@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<updates>
+  <update type="minor" displayVersion="1.27b" appVersion="1.27b" platformVersion="162.0.1" buildID="20261215214355" detailsURL="https://eos-browser.github.io/">
+    <patch type="complete" URL="https://github.com/eos-browser/versions/releases/download/v1.27b/eos-1.27b-windows.complete.mar" hashFunction="sha512" hashValue="55a0906daa61e1b956af1299c20d56671c1499577df3525b0477709513355da876c1816521a582f2410e60e6513fedbab83d7a4bf56c8b737f48f13ba14cfbca" size="128083729"/>
+  </update>
+</updates>
