@@ -152,6 +152,15 @@ async function chargerLangue(l) {
   try { const r = await fetch("langues/" + l + ".json"); if (r.ok) return await r.json(); } catch (e) {}
   return null;
 }
+function ajusterChoix() {
+  document.querySelectorAll(".langue-choix").forEach(s => {
+    const o = s.options[s.selectedIndex]; if (!o) return;
+    const m = document.createElement("span"), st = getComputedStyle(s);
+    m.textContent = o.textContent;
+    m.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap;font:" + st.font + ";letter-spacing:" + st.letterSpacing + ";text-transform:" + st.textTransform;
+    document.body.appendChild(m); s.style.width = Math.ceil(m.getBoundingClientRect().width + 18) + "px"; m.remove();
+  });
+}
 function brancherChoix(f) {
   document.querySelectorAll(".langue-choix").forEach(s => { s.innerHTML = Object.entries(LANGUES).map(([k, v]) => '<option value="' + k + '">' + v + '</option>').join(""); s.addEventListener("change", () => { try { localStorage.setItem("eos-choix-langue", s.value); } catch (e) {} f(s.value); }); });
 }
@@ -164,9 +173,10 @@ async function langue(l) {
   document.documentElement.lang = l === "fr" ? "fr" : "en";
   document.documentElement.setAttribute("data-vraie-langue", l);
   document.title = l === "fr" ? "Eos, confidentialité" : (t && t.titre) || "Eos, privacy";
-  document.querySelectorAll(".langue-choix").forEach(s => s.value = l);
+  document.querySelectorAll(".langue-choix").forEach(s => s.value = l); ajusterChoix();
 }
 brancherChoix(langue);
+if (document.fonts) document.fonts.ready.then(ajusterChoix);
 langue(langueVisiteur());
 </script>
 </body>

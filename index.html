@@ -629,6 +629,15 @@ async function chargerLangue(l) {
   try { const r = await fetch("langues/" + l + ".json"); if (r.ok) return await r.json(); } catch (e) {}
   return null;
 }
+function ajusterChoix() {
+  document.querySelectorAll(".langue-choix").forEach(s => {
+    const o = s.options[s.selectedIndex]; if (!o) return;
+    const m = document.createElement("span"), st = getComputedStyle(s);
+    m.textContent = o.textContent;
+    m.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap;font:" + st.font + ";letter-spacing:" + st.letterSpacing + ";text-transform:" + st.textTransform;
+    document.body.appendChild(m); s.style.width = Math.ceil(m.getBoundingClientRect().width + 18) + "px"; m.remove();
+  });
+}
 function brancherChoix(f) {
   document.querySelectorAll(".langue-choix").forEach(s => { s.innerHTML = Object.entries(LANGUES).map(([k, v]) => '<option value="' + k + '">' + v + '</option>').join(""); s.addEventListener("change", () => { try { localStorage.setItem("eos-choix-langue", s.value); } catch (e) {} f(s.value); }); });
 }
@@ -645,10 +654,11 @@ async function langue(l) {
   document.title = l === "fr" ? "Eos, le navigateur" : l === "en" ? "Eos, the browser" : ((TRX && TRX.titreAccueil) || "Eos, the browser");
   document.querySelectorAll(".visuel img").forEach(im => { const s = im.getAttribute("src").replace("_en.png", ".png"); im.src = l === "fr" ? s : s.replace(".png", "_en.png"); });
   const vi = document.querySelector(".vitrine img"); vi.src = l === "fr" ? "img/interface_fr.jpg" : "img/interface.jpg";
-  document.querySelectorAll(".langue-choix").forEach(s => s.value = l);
+  document.querySelectorAll(".langue-choix").forEach(s => s.value = l); ajusterChoix();
   defile();
 }
 brancherChoix(langue);
+if (document.fonts) document.fonts.ready.then(ajusterChoix);
 langue(langueVisiteur());
 </script>
 </body>
