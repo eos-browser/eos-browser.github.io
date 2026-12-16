@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <updates>
-  <update type="minor" displayVersion="1.27b" appVersion="1.27b" platformVersion="162.0.1" buildID="20261215214355" detailsURL="https://eos-browser.github.io/">
-    <patch type="complete" URL="https://github.com/eos-browser/versions/releases/download/v1.27b/eos-1.27b-windows.complete.mar" hashFunction="sha512" hashValue="55a0906daa61e1b956af1299c20d56671c1499577df3525b0477709513355da876c1816521a582f2410e60e6513fedbab83d7a4bf56c8b737f48f13ba14cfbca" size="128083729"/>
+  <update type="minor" displayVersion="1.28b" appVersion="1.28b" platformVersion="162.0.1" buildID="20261216000301" detailsURL="https://eos-browser.github.io/">
+    <patch type="complete" URL="https://github.com/eos-browser/versions/releases/download/v1.28b/eos-1.28b-windows.complete.mar" hashFunction="sha512" hashValue="665712bfd2398a94ccad9cc1adb39f0a093f7333bc8ec39e9d97014b5f099ed0fdadbbeb5100b9602e24efc1601efa9ad52a79d5b267864dab76902b8e4e9d75" size="128082173"/>
   </update>
 </updates>
