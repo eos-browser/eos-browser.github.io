@@ -91,7 +91,7 @@ body{overflow-x:hidden}
 #jour .soleil::after{content:"";position:absolute;left:-46px;top:-46px;width:92px;height:92px;border-radius:50%;background:radial-gradient(circle,#fff 0%,#fff 30%,rgba(255,255,255,.75) 40%,rgba(255,255,255,.18) 56%,transparent 72%)}
 #jour .reflet{position:absolute;left:var(--sx,50%);top:var(--hz,74%);width:44vw;height:22vh;transform:translateX(-50%);opacity:var(--ro,0);background:radial-gradient(ellipse 50% 40% at 50% 0%,rgba(var(--lueur),.5),transparent 70%);filter:blur(6px)}
 #jour .reflet::after{content:"";position:absolute;left:46%;right:46%;top:0;height:100%;background:repeating-linear-gradient(180deg,rgba(255,255,255,.5) 0 2px,transparent 2px 9px);-webkit-mask-image:linear-gradient(180deg,#000,transparent);mask-image:linear-gradient(180deg,#000,transparent)}
-#jour .horizon{position:absolute;left:0;right:0;top:var(--hz,74%);height:1px;background:linear-gradient(90deg,transparent,rgba(var(--lueur),.7) 20%,#fff var(--sx,50%),rgba(var(--lueur),.7) 80%,transparent);box-shadow:0 0 18px rgba(var(--lueur),.8)}
+#jour .horizon{position:absolute;left:0;right:0;top:var(--hz,74%);height:1px;background:linear-gradient(90deg,transparent,rgba(var(--lueur),.7) min(20%,calc(var(--sx,50%) - 8%)),#fff var(--sx,50%),rgba(var(--lueur),.7) max(80%,calc(var(--sx,50%) + 6%)),transparent);box-shadow:0 0 18px rgba(var(--lueur),.8)}
 
 .bas{pointer-events:auto}
 .accroche{font-weight:200;font-size:clamp(16px,1.35vw,21px);letter-spacing:.16em;color:rgba(233,236,245,.82);text-align:center}
@@ -180,7 +180,7 @@ p{font-weight:300;font-size:18px;line-height:1.7;color:rgba(240,243,250,.8);max-
 .fin{text-align:center;padding:30vh 8vw 24vh}
 .fin h2{font-size:clamp(48px,7vw,120px)}
 .fin .boutons{justify-content:center;margin-top:6vh}
-footer{position:relative;z-index:2;padding:7vh 6vw 5vh;display:flex;justify-content:space-between;align-items:flex-end;gap:40px;flex-wrap:wrap}
+footer{position:relative;z-index:2;padding:7vh 6vw calc(4vh + 46px);display:flex;justify-content:space-between;align-items:flex-end;gap:40px;flex-wrap:wrap}
 footer::before{content:"";position:absolute;left:6vw;right:6vw;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(var(--lueur),.4),transparent)}
 footer small{font-weight:300;font-size:12px;letter-spacing:.06em;color:rgba(233,236,245,.4);line-height:1.9}
 
