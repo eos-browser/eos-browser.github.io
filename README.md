@@ -1,3 +1,8 @@
-# Site d EOS
+# Eos website
 
-Page de présentation du navigateur EOS et sa politique de confidentialité.
+Landing page and privacy policy for the Eos browser, served at https://eos-browser.github.io.
+
+- `index.html`, `privacy.html`: English pages.
+- `locales/<lang>.json`: translations loaded in the visitor's browser.
+- `img/`: screenshots, English by default, `-fr` variants for French.
+- `updates/`: auto-update manifest read by Eos.

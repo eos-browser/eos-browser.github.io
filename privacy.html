@@ -3,30 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Eos, confidentialité</title>
-<meta name="description" content="Ce qu'Eos collecte : rien. Et les quelques connexions qu'il fait, expliquées honnêtement.">
+<title>Eos, privacy</title>
+<meta name="description" content="What Eos collects: nothing. And the few connections it makes, explained honestly.">
 <style>
 @font-face{font-family:"Outfit";font-weight:100 900;font-display:swap;src:url("outfit.woff2") format("woff2")}
 :root{--t:174,188,255}
 html,body{margin:0;background:#05060d;color:#e9ecf5;font-family:"Outfit",system-ui,sans-serif}
 body{background:linear-gradient(180deg,#04050d 0,#0b0f26 340px,#1c2150 520px,#05060c 520.5px,#05060d 900px) no-repeat,#05060d}
 ::selection{background:rgba(var(--t),.35)}
-.haut{position:relative;height:520px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:70px;box-sizing:border-box;text-align:center}
-.haut::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgba(var(--t),.7) 20%,#fff 50%,rgba(var(--t),.7) 80%,transparent);box-shadow:0 0 18px rgba(var(--t),.9)}
-.haut::before{content:"";position:absolute;left:50%;bottom:0;width:70vw;height:60%;transform:translateX(-50%);background:radial-gradient(ellipse 50% 100% at 50% 100%,rgba(var(--t),.28),transparent 70%);pointer-events:none}
+.top{position:relative;height:520px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:70px;box-sizing:border-box;text-align:center}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgba(var(--t),.7) 20%,#fff 50%,rgba(var(--t),.7) 80%,transparent);box-shadow:0 0 18px rgba(var(--t),.9)}
+.top::before{content:"";position:absolute;left:50%;bottom:0;width:70vw;height:60%;transform:translateX(-50%);background:radial-gradient(ellipse 50% 100% at 50% 100%,rgba(var(--t),.28),transparent 70%);pointer-events:none}
 nav{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:24px 4vw}
-.marque{display:flex;align-items:center;gap:14px;color:#fff;text-decoration:none;font-weight:200;font-size:14px;letter-spacing:.6em}
-.marque svg{width:30px;height:30px;overflow:visible}
-.langue{display:flex;gap:14px}
-.langue button{background:none;border:0;padding:4px 0;cursor:pointer;font:300 10px "Outfit",sans-serif;letter-spacing:.3em;color:rgba(233,236,245,.45)}
-.langue button.on{color:#fff;text-shadow:0 0 10px rgba(var(--t),.8)}
-.surtitre{font-weight:300;font-size:11px;letter-spacing:.42em;text-transform:uppercase;color:rgb(var(--t))}
+.brand{display:flex;align-items:center;gap:14px;color:#fff;text-decoration:none;font-weight:200;font-size:14px;letter-spacing:.6em}
+.brand svg{width:30px;height:30px;overflow:visible}
+.lang-group{display:flex;gap:14px}
+.lang-group button{background:none;border:0;padding:4px 0;cursor:pointer;font:300 10px "Outfit",sans-serif;letter-spacing:.3em;color:rgba(233,236,245,.45)}
+.lang-group button.on{color:#fff;text-shadow:0 0 10px rgba(var(--t),.8)}
+.eyebrow{font-weight:300;font-size:11px;letter-spacing:.42em;text-transform:uppercase;color:rgb(var(--t))}
 h1{font-weight:200;font-size:clamp(40px,5.5vw,80px);margin:16px 0 18px;line-height:1.05}
 .date{font-weight:300;font-size:12px;letter-spacing:.2em;color:rgba(233,236,245,.45)}
 main{max-width:760px;margin:0 auto;padding:12vh 7vw 10vh}
-.promesse{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 46px;margin:0 0 12vh;font-weight:300;font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:rgba(240,243,250,.85)}
-.promesse span{display:flex;align-items:center;gap:14px}
-.promesse span::before{content:"";width:30px;height:1px;background:rgb(var(--t));box-shadow:0 0 8px rgb(var(--t))}
+.promise{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 46px;margin:0 0 12vh;font-weight:300;font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:rgba(240,243,250,.85)}
+.promise span{display:flex;align-items:center;gap:14px}
+.promise span::before{content:"";width:30px;height:1px;background:rgb(var(--t));box-shadow:0 0 8px rgb(var(--t))}
 h2{font-weight:200;font-size:30px;margin:9vh 0 18px;color:#fff;position:relative;padding-top:26px}
 h2::before{content:"";position:absolute;left:0;top:0;width:60px;height:1px;background:linear-gradient(90deg,rgb(var(--t)),transparent)}
 p,li{font-weight:300;font-size:17px;line-height:1.75;color:rgba(240,243,250,.72)}
@@ -37,62 +37,27 @@ b{font-weight:400;color:#fff}
 a{color:rgb(var(--t));text-decoration:none;border-bottom:1px solid rgba(var(--t),.35)}
 footer{max-width:760px;margin:0 auto;padding:6vh 7vw 8vh;font-weight:300;font-size:12px;letter-spacing:.06em;color:rgba(233,236,245,.38);position:relative}
 footer::before{content:"";position:absolute;left:7vw;right:7vw;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(var(--t),.4),transparent)}
-[data-l]{display:none}
-html[lang="fr"] [data-l="fr"],html[lang="en"] [data-l="en"]{display:revert}
-.langue-choix{appearance:none;-webkit-appearance:none;background:transparent;border:0;margin-right:34px;padding:4px 14px 4px 0;cursor:pointer;font:300 10px "Outfit",sans-serif;letter-spacing:.3em;text-transform:uppercase;color:rgba(233,236,245,.55);transition:color .4s;background-image:linear-gradient(45deg,transparent 50%,rgba(233,236,245,.45) 50%),linear-gradient(135deg,rgba(233,236,245,.45) 50%,transparent 50%);background-position:right 4px center,right 0 center;background-size:4px 4px;background-repeat:no-repeat}.langue-choix:hover,.langue-choix:focus-visible{color:#fff;outline:0}.langue-choix option{background:#0b0c18;color:#e9ecf5;letter-spacing:normal;text-transform:none}
+.lang-select{appearance:none;-webkit-appearance:none;background:transparent;border:0;margin-right:34px;padding:4px 14px 4px 0;cursor:pointer;font:300 10px "Outfit",sans-serif;letter-spacing:.3em;text-transform:uppercase;color:rgba(233,236,245,.55);transition:color .4s;background-image:linear-gradient(45deg,transparent 50%,rgba(233,236,245,.45) 50%),linear-gradient(135deg,rgba(233,236,245,.45) 50%,transparent 50%);background-position:right 4px center,right 0 center;background-size:4px 4px;background-repeat:no-repeat}.lang-select:hover,.lang-select:focus-visible{color:#fff;outline:0}.lang-select option{background:#0b0c18;color:#e9ecf5;letter-spacing:normal;text-transform:none}
 </style>
 </head>
 <body>
-<header class="haut">
+<header class="top">
   <nav>
-    <a class="marque" href="index.html"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M22.38 51.4 A28 28 0 0 1 77.62 51.4" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" style="filter:drop-shadow(0 0 4px rgb(var(--t)))"/><path d="M4 56 H96" stroke="rgb(var(--t))" stroke-width="2.4" stroke-linecap="round"/></svg>EOS</a>
-    <select class="langue-choix" aria-label="Language"></select>
+    <a class="brand" href="index.html"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M22.38 51.4 A28 28 0 0 1 77.62 51.4" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" style="filter:drop-shadow(0 0 4px rgb(var(--t)))"/><path d="M4 56 H96" stroke="rgb(var(--t))" stroke-width="2.4" stroke-linecap="round"/></svg>EOS</a>
+    <select class="lang-select" aria-label="Language"></select>
   </nav>
-  <div class="surtitre"><span data-l="fr">Confidentialité</span><span data-l="en">Privacy</span></div>
-  <h1><span data-l="fr">Ce qu'Eos sait de toi : rien.</span><span data-l="en">What Eos knows about you: nothing.</span></h1>
-  <div class="date"><span data-l="fr">Mise à jour le 15 décembre 2026</span><span data-l="en">Updated December 15, 2026</span></div>
+  <div class="eyebrow"><span data-i18n>Privacy</span></div>
+  <h1><span data-i18n>What Eos knows about you: nothing.</span></h1>
+  <div class="date"><span data-i18n>Updated December 15, 2026</span></div>
 </header>
 
 <main>
-  <div class="promesse" data-l="fr"><span>Aucune donnée collectée</span><span>Aucune donnée vendue</span><span>Aucun pisteur</span></div>
-  <div class="promesse" data-l="en"><span>No data collected</span><span>No data sold</span><span>No trackers</span></div>
+  
+  <div class="promise" data-i18n><span>No data collected</span><span>No data sold</span><span>No trackers</span></div>
 
-  <div data-l="fr">
-    <p>Eos est un navigateur construit sur Firefox et Zen. Il n'a ni compte, ni serveur à nous, ni statistiques d'utilisation. Cette page explique ce qui reste sur ton ordinateur et les quelques connexions que le navigateur fait quand même, pour que rien ne soit caché.</p>
+  
 
-    <h2>Ce que nous ne collectons pas</h2>
-    <ul>
-      <li><b>Aucune télémétrie.</b> Les rapports d'utilisation de Firefox sont coupés et verrouillés.</li>
-      <li><b>Aucune étude ni expérience</b> envoyée à distance (Firefox Studies et Normandy sont désactivés).</li>
-      <li><b>Aucune donnée personnelle</b> : ni ton adresse IP, ni ton historique, ni tes recherches, ni ce que tu tapes.</li>
-      <li><b>Aucun compte</b> n'est demandé pour utiliser Eos.</li>
-    </ul>
-
-    <h2>Ce qui reste sur ton ordinateur</h2>
-    <p>Ton historique, tes favoris, tes onglets, tes mots de passe, tes cookies et tes réglages sont enregistrés uniquement dans ton profil, sur ton disque. Tu peux tout effacer depuis les paramètres, à tout moment.</p>
-
-    <h2>Les connexions qu'Eos fait quand même</h2>
-    <p>Un navigateur ne peut pas fonctionner totalement hors ligne. Voici les connexions possibles, et à qui elles parlent :</p>
-    <ul>
-      <li><b>Au premier lancement</b>, Eos télécharge uBlock Origin et Proton VPN depuis le site officiel des modules de Mozilla (addons.mozilla.org).</li>
-      <li><b>uBlock Origin</b> met à jour ses listes de blocage depuis leurs sources publiques.</li>
-      <li><b>La protection contre les sites dangereux</b> de Firefox vérifie les adresses à l'aide d'empreintes partielles, sans envoyer l'adresse complète.</li>
-      <li><b>Le moteur de recherche</b> que tu choisis reçoit tes recherches et, si les suggestions sont activées, ce que tu tapes dans la barre. Le moteur local d'Eos, s'il est installé, transmet tes recherches aux moteurs publics qu'il interroge (DuckDuckGo, Brave, Mojeek, Wikipédia…), le nom de ville à Open-Meteo pour la météo et les devises à Frankfurter pour les conversions, sans cookie ni identifiant.</li>
-      <li><b>Le DNS chiffré</b> : les noms des sites que tu visites sont résolus par Quad9 (dns.quad9.net), de façon chiffrée.</li>
-      <li><b>La vérification de sécurité</b> : une fois par jour, Eos demande à Mozilla (product-details.mozilla.org) quelle est la dernière version de Firefox, pour te prévenir si une mise à jour de sécurité est sortie. Rien d'autre n'est envoyé.</li>
-      <li><b>Des vérifications techniques</b> de Firefox : connexion au réseau, validité des certificats de sécurité, mises à jour des modules.</li>
-      <li><b>Proton VPN</b>, seulement si tu l'utilises : ta session Proton est envoyée à leurs serveurs pour te connecter. Selon Proton, aucun journal de navigation n'est conservé.</li>
-    </ul>
-    <p>Ces services ont leurs propres règles de confidentialité. Eos ne reçoit rien de ces connexions.</p>
-
-    <h2>Ce site</h2>
-    <p>Ce site n'utilise ni pisteur, ni cookie, ni outil de statistiques. Le choix de langue est gardé dans ton navigateur, sur ton ordinateur.</p>
-
-    <h2>Une question ?</h2>
-    <p>Eos repose sur des logiciels libres, sous licence MPL 2.0. Son <a href="https://github.com/eos-browser/versions/issues">code source est disponible sur demande</a>. Si cette page change, la date en haut change avec elle.</p>
-  </div>
-
-  <div data-l="en">
+  <div data-i18n>
     <p>Eos is a browser built on Firefox and Zen. It has no account, no server of ours and no usage statistics. This page explains what stays on your computer and the few connections the browser still makes, so nothing is hidden.</p>
 
     <h2>What we do not collect</h2>
@@ -129,31 +94,31 @@ html[lang="fr"] [data-l="fr"],html[lang="en"] [data-l="en"]{display:revert}
 </main>
 
 <footer>
-  <span data-l="fr">Construit sur Firefox et Zen, logiciels libres sous licence MPL 2.0.</span><span data-l="en">Built on Firefox and Zen, free software under the MPL 2.0 license.</span>
+  <span data-i18n>Built on Firefox and Zen, free software under the MPL 2.0 license.</span>
 </footer>
 
 <script>
-const LANGUES = {"en": "English", "fr": "Français", "ar": "العربية", "bg": "Български", "bs": "Bosanski", "ca": "Català", "cs": "Čeština", "cy": "Cymraeg", "da": "Dansk", "de": "Deutsch", "el": "Ελληνικά", "es": "Español", "et": "Eesti", "fa": "فارسی", "fi": "Suomi", "ga": "Gaeilge", "he": "עברית", "hu": "Magyar", "id": "Bahasa Indonesia", "is": "Íslenska", "it": "Italiano", "ja": "日本語", "ko": "한국어", "lt": "Lietuvių", "nb": "Norsk bokmål", "nl": "Nederlands", "nn": "Norsk nynorsk", "pl": "Polski", "pt-BR": "Português (Brasil)", "pt-PT": "Português (Portugal)", "ro": "Română", "ru": "Русский", "sk": "Slovenčina", "sv": "Svenska", "th": "ไทย", "tr": "Türkçe", "uk": "Українська", "vi": "Tiếng Việt", "zh-CN": "简体中文", "zh-TW": "繁體中文"};
-function langueVisiteur() {
-  let c = null; try { c = localStorage.getItem("eos-choix-langue"); } catch (e) {}
-  if (c && LANGUES[c]) return c;
-  for (const brut of (navigator.languages || [navigator.language || "en"])) {
-    const l = String(brut);
+const LOCALES = {"en": "English", "fr": "Français", "ar": "العربية", "bg": "Български", "bs": "Bosanski", "ca": "Català", "cs": "Čeština", "cy": "Cymraeg", "da": "Dansk", "de": "Deutsch", "el": "Ελληνικά", "es": "Español", "et": "Eesti", "fa": "فارسی", "fi": "Suomi", "ga": "Gaeilge", "he": "עברית", "hu": "Magyar", "id": "Bahasa Indonesia", "is": "Íslenska", "it": "Italiano", "ja": "日本語", "ko": "한국어", "lt": "Lietuvių", "nb": "Norsk bokmål", "nl": "Nederlands", "nn": "Norsk nynorsk", "pl": "Polski", "pt-BR": "Português (Brasil)", "pt-PT": "Português (Portugal)", "ro": "Română", "ru": "Русский", "sk": "Slovenčina", "sv": "Svenska", "th": "ไทย", "tr": "Türkçe", "uk": "Українська", "vi": "Tiếng Việt", "zh-CN": "简体中文", "zh-TW": "繁體中文"};
+function visitorLocale() {
+  let c = null; try { c = localStorage.getItem("eos-locale"); } catch (e) {}
+  if (c && LOCALES[c]) return c;
+  for (const raw of (navigator.languages || [navigator.language || "en"])) {
+    const l = String(raw);
     const [b, r] = l.split("-");
     const exact = b.toLowerCase() + (r ? "-" + r.toUpperCase() : "");
-    if (LANGUES[exact]) return exact;
+    if (LOCALES[exact]) return exact;
     const base = b.toLowerCase() === "no" ? "nb" : b.toLowerCase() === "pt" ? "pt-PT" : b.toLowerCase() === "zh" ? "zh-CN" : b.toLowerCase();
-    if (LANGUES[base]) return base;
+    if (LOCALES[base]) return base;
   }
   return "en";
 }
-async function chargerLangue(l) {
-  if (l === "fr" || l === "en") return null;
+async function loadLocale(l) {
+  if (l === "en") return null;
   try { const r = await fetch("locales/" + l + ".json"); if (r.ok) return await r.json(); } catch (e) {}
   return null;
 }
-function ajusterChoix() {
-  document.querySelectorAll(".langue-choix").forEach(s => {
+function fitSelect() {
+  document.querySelectorAll(".lang-select").forEach(s => {
     const o = s.options[s.selectedIndex]; if (!o) return;
     const m = document.createElement("span"), st = getComputedStyle(s);
     m.textContent = o.textContent;
@@ -161,23 +126,23 @@ function ajusterChoix() {
     document.body.appendChild(m); s.style.width = Math.ceil(m.getBoundingClientRect().width + 18) + "px"; m.remove();
   });
 }
-function brancherChoix(f) {
-  document.querySelectorAll(".langue-choix").forEach(s => { s.innerHTML = Object.entries(LANGUES).map(([k, v]) => '<option value="' + k + '">' + v + '</option>').join(""); s.addEventListener("change", () => { try { localStorage.setItem("eos-choix-langue", s.value); } catch (e) {} f(s.value); }); });
+function bindSelect(f) {
+  document.querySelectorAll(".lang-select").forEach(s => { s.innerHTML = Object.entries(LOCALES).map(([k, v]) => '<option value="' + k + '">' + v + '</option>').join(""); s.addEventListener("change", () => { try { localStorage.setItem("eos-locale", s.value); } catch (e) {} f(s.value); }); });
 }
-const blocsEn = [...document.querySelectorAll('[data-l="en"]')].filter(e => !e.parentElement.closest('[data-l="en"]'));
-const origEn = blocsEn.map(e => e.innerHTML);
-async function langue(l) {
-  const t = await chargerLangue(l);
-  if (l !== "fr" && l !== "en" && !t) l = "en";
-  blocsEn.forEach((e, i) => e.innerHTML = (t && t.confidentialite && t.confidentialite[i]) || origEn[i]);
-  document.documentElement.lang = l === "fr" ? "fr" : "en";
-  document.documentElement.setAttribute("data-vraie-langue", l);
-  document.title = l === "fr" ? "Eos, confidentialité" : (t && t.titre) || "Eos, privacy";
-  document.querySelectorAll(".langue-choix").forEach(s => s.value = l); ajusterChoix();
+const blocks = [...document.querySelectorAll("[data-i18n]")];
+const original = blocks.map(e => e.innerHTML);
+async function setLocale(l) {
+  const t = await loadLocale(l);
+  if (l !== "en" && !t) l = "en";
+  blocks.forEach((e, i) => e.innerHTML = (t && t.privacy && t.privacy[i]) || original[i]);
+  document.documentElement.lang = l;
+  document.documentElement.setAttribute("data-locale", l);
+  document.title = (t && t.privacyTitle) || "Eos, privacy";
+  document.querySelectorAll(".lang-select").forEach(s => s.value = l); fitSelect();
 }
-brancherChoix(langue);
-if (document.fonts) document.fonts.ready.then(ajusterChoix);
-langue(langueVisiteur());
+bindSelect(setLocale);
+if (document.fonts) document.fonts.ready.then(fitSelect);
+setLocale(visitorLocale());
 </script>
 </body>
 </html>
