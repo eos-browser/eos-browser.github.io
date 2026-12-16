@@ -149,7 +149,7 @@ function langueVisiteur() {
 }
 async function chargerLangue(l) {
   if (l === "fr" || l === "en") return null;
-  try { const r = await fetch("langues/" + l + ".json"); if (r.ok) return await r.json(); } catch (e) {}
+  try { const r = await fetch("locales/" + l + ".json"); if (r.ok) return await r.json(); } catch (e) {}
   return null;
 }
 function ajusterChoix() {

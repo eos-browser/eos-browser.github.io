@@ -400,7 +400,7 @@ footer small{font-weight:300;font-size:12px;letter-spacing:.06em;color:rgba(233,
     <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M22.38 51.4 A28 28 0 0 1 77.62 51.4" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><path d="M4 56 H96" stroke="rgb(var(--lueur))" stroke-width="2.4" stroke-linecap="round"/></svg>
     EOS
   </a>
-  <small>Construit sur Firefox et Zen, logiciels libres sous licence MPL 2.0.<br>Ce site n'utilise ni pisteur, ni cookie. <a href="confidentialite.html" style="color:rgb(var(--lueur));text-decoration:none">Confidentialité</a> · <a href="https://ko-fi.com/eosbrowser" rel="noopener" style="color:rgb(var(--lueur));text-decoration:none">Soutenir Eos</a></small>
+  <small>Construit sur Firefox et Zen, logiciels libres sous licence MPL 2.0.<br>Ce site n'utilise ni pisteur, ni cookie. <a href="privacy.html" style="color:rgb(var(--lueur));text-decoration:none">Confidentialité</a> · <a href="https://ko-fi.com/eosbrowser" rel="noopener" style="color:rgb(var(--lueur));text-decoration:none">Soutenir Eos</a></small>
 </footer>
 
 <script>
@@ -627,7 +627,7 @@ function langueVisiteur() {
 }
 async function chargerLangue(l) {
   if (l === "fr" || l === "en") return null;
-  try { const r = await fetch("langues/" + l + ".json"); if (r.ok) return await r.json(); } catch (e) {}
+  try { const r = await fetch("locales/" + l + ".json"); if (r.ok) return await r.json(); } catch (e) {}
   return null;
 }
 function ajusterChoix() {
